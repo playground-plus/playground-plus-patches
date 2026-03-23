@@ -1,0 +1,11 @@
+diff --git a/commands.c b/commands.c
+index d57881d..cafed05 100644
+--- a/commands.c
++++ b/commands.c
+@@ -2064,5 +2064,5 @@ int set_players_email(player * p, char *str)
+ 
+     stack = end_string(stack);
+-    system(oldstack);
++    IGNORE_RET(system(oldstack));
+     stack = oldstack;
+     tell_player(p, " (which is being checked now)\n");

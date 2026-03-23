@@ -1,0 +1,114 @@
+diff --git a/plists.c b/plists.c
+index 92933d6..3007b1d 100644
+--- a/plists.c
++++ b/plists.c
+@@ -316,4 +316,5 @@ saved_player *find_saved_player(char *name)
+ void extract_player(char *where, int length)
+ {
++  (void)length;
+   int len, sum;
+   char *oldstack, *c;
+@@ -454,9 +455,5 @@ void hard_load_files(void)
+   sa.sa_handler = error_on_load;
+ 
+-#ifdef HAVE_SIGEMPTYSET
+   sigemptyset(&sa.sa_mask);
+-#else
+-  sa.sa_mask = 0;
+-#endif /* HAVE_SIGEMPTYSET */
+   sa.sa_flags = 0;
+   sigaction(SIGSEGV, &sa, 0);
+@@ -1492,4 +1489,5 @@ void finger_at_name_prompt(player * p, char *str)
+ void finish_player_login(player * p, char *str)
+ {
++  (void)str;
+   char *oldstack, *hello;
+   saved_player *sp;
+@@ -1687,4 +1685,5 @@ void finish_player_login(player * p, char *str)
+ void show_sumotd_login(player * p, char *str)
+ {
++  (void)str;
+   tell_player(p, sumotd_msg.where);
+   do_prompt(p, get_plists_msg("hit_return"));
+@@ -1695,4 +1694,5 @@ void show_sumotd_login(player * p, char *str)
+ void show_reg_motd_login(player * p, char *str)
+ {
++  (void)str;
+   motd(p, "");
+   do_prompt(p, get_plists_msg("hit_return"));
+@@ -2019,4 +2019,5 @@ void login_timeout(player * p)
+ void newbie_get_gender(player * p, char *str)
+ {
++  (void)str;
+   player *scan;
+ 
+@@ -2289,4 +2290,5 @@ void hcadmin_check_password(player * p)
+ void newbie_check_name(player * p, char *str)
+ {
++  (void)str;
+   char *oldstack;
+   oldstack = stack;
+@@ -2312,4 +2314,5 @@ void newbie_check_name(player * p, char *str)
+ void newbie_start(player * p, char *str)
+ {
++  (void)str;
+   tell_player(p, newpage2_msg.where);
+   do_prompt(p, get_plists_msg("hit_return"));
+@@ -2425,4 +2428,5 @@ void newbie_was_screend(player * p)
+ void newbie_dummy_fn(player * p, char *str)
+ {
++  (void)str;
+   tell_player(p, "\n One moment, please.\n\n");
+ }
+@@ -2786,4 +2790,5 @@ void connect_to_prog(player * p)
+ void motd(player * p, char *str)
+ {
++  (void)str;
+   char *oldstack = stack, mid[80];
+ 
+@@ -2814,4 +2819,5 @@ void motd(player * p, char *str)
+ void fingerpaint(player * p, char *str)
+ {
++  (void)str;
+   int test = 0;
+ 
+@@ -2834,4 +2840,5 @@ void fingerpaint(player * p, char *str)
+ void sumotd(player * p, char *str)
+ {
++  (void)str;
+   tell_player(p, sumotd_msg.where);
+ }
+@@ -2964,4 +2971,5 @@ void view_saved_lists(player * p, char *str)
+ void check_updates(player * p, char *str)
+ {
++  (void)str;
+   char *oldstack;
+   int i;
+@@ -3203,4 +3211,5 @@ void player_flags_verbose(player * p, char *str)
+ void error_on_load(int c)
+ {
++  (void)c;
+   bad_player_load = 1;
+   longjmp(jmp_env, 0);
+@@ -3529,4 +3538,5 @@ void convert_pg_to_pgplus(player * p)
+ void list_couples(player * p, char *str)
+ {
++  (void)str;
+   saved_player *scanlist, **hlist;
+   int counter, charcounter, i, flag = 0;
+@@ -4146,4 +4156,5 @@ char *resby_search(player * p, char *str)
+ char *staff_stats_search(player * p, char *str)
+ {
++  (void)str;
+   static char clc[512];
+   char *ptr;
+diff --git a/robot_plists.c b/robot_plists.c
+index 8d3d2d5..ed58ad4 100644
+--- a/robot_plists.c
++++ b/robot_plists.c
+@@ -174,4 +174,5 @@ void init_robots(void)
+ void list_robots(player * p, char *str)
+ {
++  (void)str;
+   char *oldstack;
+   robot *scan;

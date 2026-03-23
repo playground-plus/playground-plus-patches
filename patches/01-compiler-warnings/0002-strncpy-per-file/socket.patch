@@ -1,0 +1,20 @@
+diff --git a/socket.c b/socket.c
+index 6fa0f6b..f3e8631 100644
+--- a/socket.c
++++ b/socket.c
+@@ -615,7 +615,13 @@ void accept_new_connection(void)
+ 		     AF_INET);
+   if (hp)
+-    strncpy(p->inet_addr, hp->h_name, MAX_INET_ADDR - 2);
++  {
++    strncpy(p->inet_addr, hp->h_name, MAX_INET_ADDR - 1);
++    p->inet_addr[MAX_INET_ADDR - 1] = '\0';
++  }
+   else
+-    strncpy(p->inet_addr, p->num_addr, MAX_INET_ADDR - 2);
++  {
++    strncpy(p->inet_addr, p->num_addr, MAX_INET_ADDR - 1);
++    p->inet_addr[MAX_INET_ADDR - 1] = '\0';
++  }
+ #endif
+   sscanf(p->num_addr, "%d.%d.%d.%d", &no1, &no2, &no3, &no4);

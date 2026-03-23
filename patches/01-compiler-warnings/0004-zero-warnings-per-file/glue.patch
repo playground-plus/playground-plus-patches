@@ -1,0 +1,11 @@
+diff --git a/glue.c b/glue.c
+index a4b87c5..f53bd8d 100644
+--- a/glue.c
++++ b/glue.c
+@@ -2001,5 +2001,5 @@ void get_ps(player * p, char *str)
+ {
+   FILE *f;
+-  char psc[80], red[240], *oldstack = stack, psp[80];
++  char psc[88], red[240], *oldstack = stack, psp[80];
+   int my_pid = getpid();
+ 

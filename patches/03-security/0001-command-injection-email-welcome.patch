@@ -1,0 +1,40 @@
+diff --git a/commands.c b/commands.c
+index ef839c6..8e3538f 100644
+--- a/commands.c
++++ b/commands.c
+@@ -13,4 +13,5 @@
+ #include <unistd.h>
+ #include <sys/stat.h>
++#include <fcntl.h>
+ 
+ #include "include/config.h"
+@@ -2061,10 +2062,23 @@ int set_players_email(player * p, char *str)
+    p->name, p->inet_addr, p->email);
+  */
+-    sprintf(stack, get_config_msg("emailer_call"), p->name,
+-	    p->inet_addr, p->email);
+-
+-
+-    stack = end_string(stack);
+-    IGNORE_RET(system(oldstack));
++    {
++      pid_t pid = fork();
++      if (pid == 0)
++      {
++        /* child — redirect stdin from welcome file */
++        int mailfd = open("files/email_welcome.msg", O_RDONLY);
++        if (mailfd >= 0)
++        {
++          dup2(mailfd, STDIN_FILENO);
++          close(mailfd);
++        }
++        /* build subject line safely without shell interpolation */
++        snprintf(stack, STACK_SIZE, "Welcome message to %s@%s",
++                 p->name, p->inet_addr);
++        execlp("mail", "mail", "-s", stack, p->email, (char *)NULL);
++        _exit(127);
++      }
++      /* parent — don't wait, SIGCHLD will reap */
++    }
+     stack = oldstack;
+     tell_player(p, " (which is being checked now)\n");

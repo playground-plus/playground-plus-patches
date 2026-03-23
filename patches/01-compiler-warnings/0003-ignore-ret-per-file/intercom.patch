@@ -1,0 +1,25 @@
+diff --git a/intercom.c b/intercom.c
+index bf47e66..24fdeb1 100644
+--- a/intercom.c
++++ b/intercom.c
+@@ -179,5 +179,5 @@ static void log (const char *filename, const char *string)
+   }
+   sprintf (stack, "%s - %s\n", sys_time (time (NULL)), string);
+-  write (fd, stack, strlen (stack));
++  IGNORE_RET(write(fd, stack, strlen(stack)));
+   close (fd);
+ 
+@@ -3119,5 +3119,5 @@ static void read_talker_database (void)
+     {
+       buffer[0] = '\0';
+-	  fgets (buffer, 254, fp);
++	  IGNORE_RET(fgets(buffer, 254, fp));
+ 	  ptr = strchr (buffer, '\n');
+       if (ptr)
+@@ -4867,5 +4867,5 @@ static void getDynamicHost (void)
+     {
+       hostname[0] = 0;
+-      fgets (hostname, 254, fp);
++      IGNORE_RET(fgets(hostname, 254, fp));
+       if (hostname[0])
+ 	{

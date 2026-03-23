@@ -1,0 +1,20 @@
+diff --git a/ident_server.c b/ident_server.c
+index db47bb8..0bd4515 100644
+--- a/ident_server.c
++++ b/ident_server.c
+@@ -527,5 +527,7 @@ void process_result(int slot)
+ 	char                *s;
+ 	char                *t = NULL;
++#if defined(DEBUG_IDENT)
+ 	char                *reply_text = NULL;
++#endif
+ 
+ 	s = scratch;
+@@ -535,5 +537,7 @@ void process_result(int slot)
+ 	s += sizeof(ident_identifier);
+ 	strcpy(s, "<ERROR>");
++#if defined(DEBUG_IDENT)
+ 	reply_text = s;
++#endif
+ #if defined(DEBUG_IDENT_TOO)
+ 	logid("ident", "Server: Processing result...\n");

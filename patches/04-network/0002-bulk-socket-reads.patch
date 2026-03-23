@@ -1,0 +1,31 @@
+diff --git a/socket.c b/socket.c
+index 4daf797..32a1e27 100644
+--- a/socket.c
++++ b/socket.c
+@@ -805,11 +805,16 @@ void get_player_input(player * p)
+   stack = oldstack;
+ 
+-  for (; !(p->flags & PANIC) && chars_ready; chars_ready--)
+-    if (read(p->fd, &c, 1) != 1)
++  {
++    char readbuf[4096];
++    int nread, i;
++    nread = read(p->fd, readbuf, chars_ready < (int)sizeof(readbuf) ? chars_ready : (int)sizeof(readbuf));
++    if (nread <= 0)
+     {
+       log("connection", "Caught read error on socket.");
+       return;
+     }
+-    else
++    for (i = 0; !(p->flags & PANIC) && i < nread; i++)
++    {
++      c = readbuf[i];
+       switch (c)
+       {
+@@ -871,4 +876,6 @@ void get_player_input(player * p)
+ 	  break;
+       }
++    }
++  }
+ }
+ 

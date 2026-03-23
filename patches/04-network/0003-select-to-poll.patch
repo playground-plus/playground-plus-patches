@@ -1,0 +1,122 @@
+diff --git a/socket.c b/socket.c
+index 32a1e27..85860a6 100644
+--- a/socket.c
++++ b/socket.c
+@@ -20,4 +20,5 @@
+ #include <sys/time.h>
+ #include <sys/ioctl.h>
++#include <poll.h>
+ #if !defined(linux)
+ #include <sys/filio.h>
+@@ -885,23 +886,28 @@ void get_player_input(player * p)
+ void scan_sockets()
+ {
+-  fd_set fset;
+   player *scan;
+-  struct timeval tv;
+-
+-  FD_ZERO(&fset);
+-
+-  FD_SET(main_descriptor, &fset);
+-  for (scan = flatlist_start; scan; scan = scan->flat_next)
+-  {
+-    if (!((scan->fd < 0) || (scan->flags & PANIC)))
+-      FD_SET(scan->fd, &fset);
+-  }
++  struct pollfd fds[max_players + 8];
++  int nfds = 0;
++  int main_idx, ident_idx = -1, intercom_idx = -1;
++  int player_start;
++
++  /* main listening socket */
++  main_idx = nfds;
++  fds[nfds].fd = main_descriptor;
++  fds[nfds].events = POLLIN;
++  fds[nfds].revents = 0;
++  nfds++;
+ 
+ #ifdef IDENT
+   if (IDENT_CLIENT_READ != -1)
+-    FD_SET(IDENT_CLIENT_READ, &fset);
++  {
++    ident_idx = nfds;
++    fds[nfds].fd = IDENT_CLIENT_READ;
++    fds[nfds].events = POLLIN;
++    fds[nfds].revents = 0;
++    nfds++;
++  }
+ #endif
+ 
+-
+ #ifdef INTERCOM
+   if (intercom_fd > -1)
+@@ -910,5 +916,11 @@ void scan_sockets()
+       kill_intercom();
+     else
+-      FD_SET(intercom_fd, &fset);
++    {
++      intercom_idx = nfds;
++      fds[nfds].fd = intercom_fd;
++      fds[nfds].events = POLLIN;
++      fds[nfds].revents = 0;
++      nfds++;
++    }
+   }
+   else
+@@ -916,26 +928,44 @@ void scan_sockets()
+ #endif
+ 
+-  tv.tv_sec = 0;
+-  tv.tv_usec = 0;
++  /* player sockets */
++  player_start = nfds;
++  for (scan = flatlist_start; scan; scan = scan->flat_next)
++  {
++    if (!((scan->fd < 0) || (scan->flags & PANIC)))
++    {
++      fds[nfds].fd = scan->fd;
++      fds[nfds].events = POLLIN;
++      fds[nfds].revents = 0;
++      nfds++;
++    }
++  }
+ 
+-  if (select(FD_SETSIZE, &fset, 0, 0, &tv) == -1)
++  if (poll(fds, nfds, 200) <= 0)
+     return;
+ 
+-  if (FD_ISSET(main_descriptor, &fset))
++  if (fds[main_idx].revents & POLLIN)
+     accept_new_connection();
+ 
+ #ifdef IDENT
+-  if (IDENT_CLIENT_READ != -1)
+-    if (FD_ISSET(IDENT_CLIENT_READ, &fset))
+-      read_ident_reply();
++  if (ident_idx >= 0 && (fds[ident_idx].revents & POLLIN))
++    read_ident_reply();
+ #endif
+ 
+-  for (scan = flatlist_start; scan; scan = scan->flat_next)
+-    if (!(scan->fd <= 0 || scan->flags & (PANIC | INPUT_READY))
+-	&& FD_ISSET(scan->fd, &fset))
+-      get_player_input(scan);
++  {
++    int i = player_start;
++    for (scan = flatlist_start; scan; scan = scan->flat_next)
++    {
++      if (!((scan->fd < 0) || (scan->flags & PANIC)))
++      {
++        if (i < nfds && (fds[i].revents & POLLIN)
++            && !(scan->flags & (PANIC | INPUT_READY)))
++          get_player_input(scan);
++        i++;
++      }
++    }
++  }
+ 
+ #ifdef INTERCOM
+-  if (intercom_fd > -1 && FD_ISSET(intercom_fd, &fset))
++  if (intercom_idx >= 0 && (fds[intercom_idx].revents & POLLIN))
+     parse_incoming_intercom();
+ #endif

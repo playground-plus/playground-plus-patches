@@ -1,0 +1,28 @@
+diff --git a/admin2.c b/admin2.c
+index d90de4f..f8bc4a6 100644
+--- a/admin2.c
++++ b/admin2.c
+@@ -203,4 +203,5 @@ void set_log_priv(player * p, char *str)
+     {
+       strncpy(snl, path, 159);
++      snl[159] = '\0';
+       tell_player(p, " No such log file, attempt this command again if"
+ 		  " you wish to have the log created (and be blank)\n");
+@@ -274,5 +275,5 @@ void show_logs(player * p, char *str)
+     {
+       memset(tl, 0, 160);
+-      strncpy(tl, de[i]->d_name, 159);
++      snprintf(tl, 160, "%s", de[i]->d_name);
+       pt = strchr(tl, 0);
+       while (*pt-- != '.');
+@@ -3355,6 +3356,8 @@ void make_git(player * p, char *str)
+   /* else, dooooooooooooooooooooooo eeeeeeeeeeeeeeeeeeeet */
+ 
+-  strncpy(git->git_string, gitstr, MAX_DESC - 3);
+-  strncpy(git->git_by, p->name, MAX_NAME - 3);
++  strncpy(git->git_string, gitstr, MAX_DESC - 1);
++  git->git_string[MAX_DESC - 1] = '\0';
++  strncpy(git->git_by, p->name, MAX_NAME - 1);
++  git->git_by[MAX_NAME - 1] = '\0';
+   git->residency |= GIT;
+   tell_player(p, " All done =) \n");

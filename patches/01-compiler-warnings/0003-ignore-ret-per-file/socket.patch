@@ -1,0 +1,39 @@
+diff --git a/socket.c b/socket.c
+index f3e8631..ddeef59 100644
+--- a/socket.c
++++ b/socket.c
+@@ -128,5 +128,5 @@ void lscripto(char *filename, char *string, int len)
+     }
+ 
+-  write(fd, oldstack, len);
++  IGNORE_RET(write(fd, oldstack, len));
+   close(fd);
+   stack = oldstack;
+@@ -598,5 +598,5 @@ void accept_new_connection(void)
+   if (current_players >= max_players)
+   {
+-    write(new_socket, full_msg.where, full_msg.length);
++    IGNORE_RET(write(new_socket, full_msg.where, full_msg.length));
+     out_current += full_msg.length;
+     out_pack_current++;
+@@ -643,5 +643,5 @@ void accept_new_connection(void)
+   if (do_banish(p))
+   {
+-    write(new_socket, banish_msg.where, banish_msg.length);
++    IGNORE_RET(write(new_socket, banish_msg.where, banish_msg.length));
+     out_current += banish_msg.length;
+     out_pack_current++;
+@@ -651,5 +651,5 @@ void accept_new_connection(void)
+   if (time(0) < splat_timeout && no1 == splat1 && no2 == splat2)
+   {
+-    write(new_socket, splat_msg.where, splat_msg.length);
++    IGNORE_RET(write(new_socket, splat_msg.where, splat_msg.length));
+     out_current += banish_msg.length;
+     out_pack_current++;
+@@ -1201,5 +1201,5 @@ void ping(player * p, char *str)
+   *stack++ = '\0';
+ 
+-  write(p->fd, oldstack, strlen(oldstack));
++  IGNORE_RET(write(p->fd, oldstack, strlen(oldstack)));
+   stack = oldstack;
+ 

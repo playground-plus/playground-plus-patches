@@ -1,0 +1,21 @@
+diff --git a/robot_int.c b/robot_int.c
+--- a/robot_int.c
++++ b/robot_int.c
+@@ -119,7 +119,7 @@
+     /* scan irobots for robot to do */
+     for (i = 0; i < MAX_IROBOTS; i++)
+     {
+-      if (!&irobot_list[i] || !irobot_list[i].name || !irobot_list[i].name[0])
++      if (!irobot_list[i].name[0])
+ 	break;
+       if (!(strcasecmp(p2->lower_name, irobot_list[i].name)))
+       {
+@@ -230,7 +230,7 @@
+ 
+       for (i = 0; i < MAX_IROBOTS; i++)
+       {
+-	if (!&irobot_list[i] || !irobot_list[i].name || !irobot_list[i].name[0])
++	if (!irobot_list[i].name[0])
+ 	  break;
+ 
+ 	if (!(strcasecmp(p2->lower_name, irobot_list[i].name)))

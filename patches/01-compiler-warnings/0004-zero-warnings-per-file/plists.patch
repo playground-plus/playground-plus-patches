@@ -1,0 +1,99 @@
+diff --git a/plists.c b/plists.c
+index d3710d9..c36c3c2 100644
+--- a/plists.c
++++ b/plists.c
+@@ -3973,10 +3973,10 @@ char *percentile(int top, int bot)
+ char *name_search(player * p, char *str)
+ {
+-  static char clc[MAX_NAME + 5];
++  static char clc[MAX_NAME + 8];
+ 
+   if (!pg_strcasestr(p->lower_name, str))
+     return (char *) NULL;
+ 
+-  memset(clc, 0, MAX_NAME + 5);
++  memset(clc, 0, sizeof(clc));
+ 
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+@@ -3992,10 +3992,10 @@ char *name_search(player * p, char *str)
+ char *xref_search(player * p, char *str)
+ {
+-  static char clc[MAX_NAME + 5];
++  static char clc[MAX_NAME + 8];
+ 
+   if (strncmp(p->lower_name, str, strlen(str)))
+     return (char *) NULL;
+ 
+-  memset(clc, 0, MAX_NAME + 5);
++  memset(clc, 0, sizeof(clc));
+ 
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+@@ -4010,5 +4010,5 @@ char *xref_search(player * p, char *str)
+ char *email_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+   if (!pg_strcasestr(p->email, str))
+@@ -4028,5 +4028,5 @@ char *email_search(player * p, char *str)
+ char *site_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+   if (!p->saved || !pg_strcasestr(p->saved->last_host, str))
+@@ -4045,5 +4045,5 @@ char *site_search(player * p, char *str)
+ char *url_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+   if (!pg_strcasestr(p->alt_email, str))
+@@ -4058,5 +4058,5 @@ char *url_search(player * p, char *str)
+ char *richest_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+   if (p->pennies < 10)
+@@ -4075,10 +4075,10 @@ char *richest_search(player * p, char *str)
+ char *resby_search(player * p, char *str)
+ {
+-  static char clc[MAX_NAME + 5];
++  static char clc[MAX_NAME + 8];
+ 
+   if (!p->ressied_by[0] || !pg_strcasestr(p->ressied_by, str))
+     return (char *) NULL;
+ 
+-  memset(clc, 0, MAX_NAME + 5);
++  memset(clc, 0, sizeof(clc));
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+     snprintf(clc, sizeof(clc), "^B%s^N, ", p->lower_name);
+@@ -4092,5 +4092,5 @@ char *resby_search(player * p, char *str)
+ char *staff_stats_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+   char *ptr;
+ 
+@@ -4110,5 +4110,5 @@ char *staff_stats_search(player * p, char *str)
+ char *trouble_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+   char *ptr;
+ 
+@@ -4139,5 +4139,5 @@ char *trouble_search(player * p, char *str)
+ char *git_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+ 
+@@ -4155,5 +4155,5 @@ char *git_search(player * p, char *str)
+ char *swarn_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+ 

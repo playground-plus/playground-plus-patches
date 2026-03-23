@@ -1,0 +1,39 @@
+diff --git a/glue.c b/glue.c
+index b435939..2bba314 100644
+--- a/glue.c
++++ b/glue.c
+@@ -967,5 +967,5 @@ void pg_log(char *filename, char *string)
+     {
+       lseek(fd, 0, SEEK_SET);	/* put file ptr back to beginning of file */
+-      read(fd, stack, length);	/* read it into stack */
++      IGNORE_RET(read(fd, stack, length));	/* read it into stack */
+       close(fd);		/* close it */
+       fd = open(path, (O_WRONLY | O_CREAT | O_TRUNC),
+@@ -982,5 +982,5 @@ void pg_log(char *filename, char *string)
+       {
+ 	stack++;		/* advance past newline */
+-	write(fd, stack, strlen(stack));
++	IGNORE_RET(write(fd, stack, strlen(stack)));
+       }
+       stack = oldstack;
+@@ -989,5 +989,5 @@ void pg_log(char *filename, char *string)
+   if (!(sys_flags & NO_PRINT_LOG))
+     printf("%s", stack);
+-  write(fd, stack, strlen(stack));
++  IGNORE_RET(write(fd, stack, strlen(stack)));
+   close(fd);
+ 
+@@ -1041,5 +1041,5 @@ void banlog(char *f, char *string)
+   if (!(sys_flags & NO_PRINT_LOG))
+     printf("%s", stack);
+-  write(fd, stack, strlen(stack));
++  IGNORE_RET(write(fd, stack, strlen(stack)));
+   close(fd);
+ }
+@@ -1848,5 +1848,5 @@ void do_backup(player * p, char *str)
+   strcpy(stack, ROOT "bin/backup.code");
+   stack = end_string(stack);
+-  system(oldstack);
++  IGNORE_RET(system(oldstack));
+   stack = oldstack;
+ 

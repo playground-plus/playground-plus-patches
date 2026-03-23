@@ -1,0 +1,190 @@
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-platform/angel.c /tmp/pgplus-patchwork/angel.c
+--- a/angel.c	2026-03-22 21:23:47.812413805 -0400
++++ b/angel.c	2026-03-22 21:50:55.236510304 -0400
+@@ -22,11 +22,7 @@
+ #include <sys/wait.h>
+ #include <signal.h>
+ #include <sys/socket.h>
+-#ifdef LINUX
+-#include "include/un.h"
+-#else
+ #include <sys/un.h>
+-#endif
+ #include <sys/ioctl.h>
+ #if !defined(linux)
+ #include <sys/filio.h>
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-platform/glue.c /tmp/pgplus-patchwork/glue.c
+--- a/glue.c	2026-03-22 21:23:47.771413191 -0400
++++ b/glue.c	2026-03-22 21:50:55.390512054 -0400
+@@ -1068,7 +1068,7 @@
+ 
+   pg_log("dump", "------------ Starting dump");
+ 
+-  sprintf(stack_start, "Errno set to %d, %s", errno, sys_errlist[errno]);
++  sprintf(stack_start, "Errno set to %d, %s", errno, strerror(errno));
+   stack = end_string(stack_start);
+   pg_log("dump", stack_start);
+ 
+@@ -1288,7 +1288,6 @@
+   handle_error("Segmentation Violation.");
+ }
+ 
+-#if !defined(linux)
+ void sigsys(int c)
+ {
+   handle_error("Bad system call.");
+@@ -1421,8 +1420,7 @@
+ #if !defined(linux)
+   getrlimit(RLIMIT_NOFILE, &rlp);
+   rlp.rlim_cur = rlp.rlim_max;
+-  setrlimit(RLIMIT_NOFILE, &rlp);
+-#endif /* LINUX */
++  setrlimit(RLIMIT_NOFILE, &rlp); /* LINUX */
+ /*
+    max_players = (rlp.rlim_cur) - 20;
+  */
+@@ -1796,7 +1794,6 @@
+ 
+     action = "timer_function";
+     timer_function();
+-    sigpause(0);
+ 
+     action = "do_alive_ping";
+     do_alive_ping();
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-platform/ident_client.c /tmp/pgplus-patchwork/ident_client.c
+--- a/ident_client.c	2026-03-22 21:14:01.293466529 -0400
++++ b/ident_client.c	2026-03-22 21:50:55.311511156 -0400
+@@ -56,19 +56,7 @@
+ #include "include/fix.h"
+ #include "include/proto.h"
+ 
+-#if defined(BSD3) || defined(BSDISH)
+-  #include <sys/un.h>
+-#else
+-  #ifdef LINUX
+-    #include "include/un.h"
+-  #else
+-    #ifdef NETBSD
+-      #include <sys/un.h>
+-    #else     
+-      #include <un.h>
+-    #endif
+-  #endif
+-#endif
++#include <sys/un.h>
+ 
+ #ifdef IDENT
+ 
+@@ -77,7 +65,6 @@
+ 
+ #if defined(ANSI)
+  extern int kill __P ((__pid_t __pid, int __sig));
+- extern void bzero __P ((__ptr_t __s, size_t __n));
+ #endif
+ 
+ /* This is an UGLY hack, 'cos the gcc setup on rabbit precludes the
+@@ -351,7 +338,7 @@
+ 	 ident_process_reply(bufpos);
+ 			bufpos = 0;
+ #if defined(HAVE_BZERO)
+-	 bzero(reply_buf, BUFFER_SIZE);
++	 memset(reply_buf, 0, BUFFER_SIZE);
+ #else
+ 	 memset(reply_buf, 0, BUFFER_SIZE);
+ #endif /* HAVE_BZERO */
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-platform/ident_server.c /tmp/pgplus-patchwork/ident_server.c
+--- a/ident_server.c	2026-03-22 21:14:01.294466544 -0400
++++ b/ident_server.c	2026-03-22 21:50:55.316511213 -0400
+@@ -69,7 +69,7 @@
+   extern int             fflush();
+   extern int             ioctl();
+   extern int             fprintf();
+-  extern void            bzero(void *, int);
++  extern void            memset(void *, 0, int);
+   extern void            bcopy(char *, char *, int);
+   extern int             vfprintf(FILE *stream, char *format, ...);
+  #endif /* BSD */
+@@ -591,7 +591,7 @@
+ 		 * I assume that under C this will be converted to '\n'
+ 		 */
+ #if defined(HAVE_BZERO)
+-		bzero(reply, BUFFER_SIZE);
++		memset(reply, 0, BUFFER_SIZE);
+ #else /* !HAVE_BZERO */
+ 		memset(reply, 0, BUFFER_SIZE);
+ #endif /* HAVE_BZERO */
+@@ -604,7 +604,7 @@
+ 		{
+ 			t++;
+ #if defined(HAVE_BZERO)
+-	 bzero(t, &reply[BUFFER_SIZE] - t - 1);
++	 memset(t, 0, &reply[BUFFER_SIZE] - t - 1);
+ #else
+ 	 memset(t, 0, &reply[BUFFER_SIZE] - t - 1);
+ #endif /* HAVE_BZERO */
+@@ -612,7 +612,7 @@
+ 		{
+ 			reply[1001] = '\n';
+ #if defined(HAVE_BZERO)
+-	 bzero(&reply[1002], BUFFER_SIZE - 1002 - 1);
++	 memset(&reply[1002], 0, BUFFER_SIZE - 1002 - 1);
+ #else
+ 	 memset(&reply[1002], 0, BUFFER_SIZE - 1002 - 1);
+ #endif /* HAVE_BZERO */
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-platform/intercom.c /tmp/pgplus-patchwork/intercom.c
+--- a/intercom.c	2026-03-22 21:23:47.799413610 -0400
++++ b/intercom.c	2026-03-22 21:50:55.324511304 -0400
+@@ -2128,11 +2128,7 @@
+ 
+ static int get_new_talker_connection (void)
+ {
+-#ifdef HAVE_SOCKLEN_T
+-  socklen_t incoming_length;
+-#else
+-  int incoming_length;
+-#endif /* HAVE_SOCKLEN_T */
++  socklen_t incoming_length; /* HAVE_SOCKLEN_T */
+   struct sockaddr_in sa;
+   int new_fd, dummy = 0;
+   talker_list *new_var, *scan;
+@@ -2242,11 +2238,7 @@
+ 
+ static int get_unix_fd_input (void)
+ {
+-#ifdef HAVE_SOCKLEN_T
+-  socklen_t incoming_length;
+-#else
+-  int incoming_length;
+-#endif /* HAVE_SOCKLEN_T */
++  socklen_t incoming_length; /* HAVE_SOCKLEN_T */
+   struct sockaddr_un sa;
+ 
+   incoming_length = sizeof (sa);
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-platform/socket.c /tmp/pgplus-patchwork/socket.c
+--- a/socket.c	2026-03-22 21:14:01.330467108 -0400
++++ b/socket.c	2026-03-22 21:50:55.264510622 -0400
+@@ -16,11 +16,7 @@
+ #include <sys/stat.h>
+ #include <sys/types.h>
+ #include <sys/socket.h>
+-#ifdef LINUX
+-#include "include/un.h"
+-#else
+ #include <sys/un.h>
+-#endif
+ #include <sys/time.h>
+ #include <sys/ioctl.h>
+ #include <poll.h>
+@@ -580,11 +576,7 @@
+ void accept_new_connection(void)
+ {
+   struct sockaddr_in incoming;
+-#ifdef HAVE_SOCKLEN_T
+-  socklen_t length;
+-#else
+-  int length;
+-#endif /* HAVE_SOCKLEN_T */
++  socklen_t length; /* HAVE_SOCKLEN_T */
+   int new_socket;
+   player *p;
+   int dummy = 1, no1, no2, no3, no4;

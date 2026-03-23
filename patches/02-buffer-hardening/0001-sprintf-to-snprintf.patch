@@ -1,0 +1,117 @@
+diff --git a/admin2.c b/admin2.c
+index f8bc4a6..040c27a 100644
+--- a/admin2.c
++++ b/admin2.c
+@@ -95,5 +95,5 @@ void vlog(player * p, char *str)
+     for (i = 0; i < dc; i++)
+     {
+-      sprintf(path, "logs/%s", de[i]->d_name);
++      snprintf(path, sizeof(path), "logs/%s", de[i]->d_name);
+       if (stat(path, &sbuf) < 0)	/* dunno how it could be tho */
+ 	continue;
+@@ -252,5 +252,5 @@ void show_logs(player * p, char *str)
+   for (i = 0; i < dc; i++)
+   {
+-    sprintf(path, "logs/%s", de[i]->d_name);
++    snprintf(path, sizeof(path), "logs/%s", de[i]->d_name);
+     if (stat(path, &sbuf) < 0)	/* dunno how it could be tho */
+       continue;
+diff --git a/commands.c b/commands.c
+index cafed05..ef839c6 100644
+--- a/commands.c
++++ b/commands.c
+@@ -2030,6 +2030,8 @@ int set_players_email(player * p, char *str)
+     strcpy(olde, "<NOT YET SET>");
+   else
++  {
+     strncpy(olde, p->email, MAX_EMAIL - 1);
+     olde[MAX_EMAIL - 1] = '\0';
++  }
+ 
+   strncpy(p->email, str, MAX_EMAIL - 1);
+diff --git a/glue.c b/glue.c
+index 2bba314..a4b87c5 100644
+--- a/glue.c
++++ b/glue.c
+@@ -2010,5 +2010,5 @@ void get_ps(player * p, char *str)
+     return;
+   }
+-  sprintf(psc, "ps %s", psp);
++  snprintf(psc, sizeof(psc), "ps %s", psp);
+   if (!(f = popen(psc, "r")))
+   {
+diff --git a/plists.c b/plists.c
+index 75dbfac..d3710d9 100644
+--- a/plists.c
++++ b/plists.c
+@@ -3981,9 +3981,9 @@ char *name_search(player * p, char *str)
+ 
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+-    sprintf(clc, "^B%s^N, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "^B%s^N, ", p->lower_name);
+   else if (p->residency & (PSU | SU | ASU | ADC))
+-    sprintf(clc, "^G%s^N, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "^G%s^N, ", p->lower_name);
+   else
+-    sprintf(clc, "%s, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "%s, ", p->lower_name);
+ 
+   return clc;
+@@ -4000,9 +4000,9 @@ char *xref_search(player * p, char *str)
+ 
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+-    sprintf(clc, "^B%s^N, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "^B%s^N, ", p->lower_name);
+   else if (p->residency & (PSU | SU | ASU | ADC))
+-    sprintf(clc, "^G%s^N, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "^G%s^N, ", p->lower_name);
+   else
+-    sprintf(clc, "%s, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "%s, ", p->lower_name);
+   return clc;
+ }
+@@ -4082,9 +4082,9 @@ char *resby_search(player * p, char *str)
+   memset(clc, 0, MAX_NAME + 5);
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+-    sprintf(clc, "^B%s^N, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "^B%s^N, ", p->lower_name);
+   else if (p->residency & (PSU | SU | ASU | ADC))
+-    sprintf(clc, "^G%s^N, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "^G%s^N, ", p->lower_name);
+   else
+-    sprintf(clc, "%s, ", p->lower_name);
++    snprintf(clc, sizeof(clc), "%s, ", p->lower_name);
+   return clc;
+ }
+@@ -4149,5 +4149,5 @@ char *git_search(player * p, char *str)
+ 
+   memset(clc, 0, 160);
+-  sprintf(clc, " %-20s (%s) %s^N\n", p->lower_name, p->git_by, p->git_string);
++  snprintf(clc, sizeof(clc), " %-20s (%s) %s^N\n", p->lower_name, p->git_by, p->git_string);
+   return clc;
+ }
+@@ -4166,5 +4166,5 @@ char *swarn_search(player * p, char *str)
+ 
+   memset(clc, 0, 160);
+-  sprintf(clc, " %-20s (%s) %s^N\n", p->lower_name, p->swarn_sender,
++  snprintf(clc, sizeof(clc), " %-20s (%s) %s^N\n", p->lower_name, p->swarn_sender,
+ 	  p->swarn_message);
+   return clc;
+diff --git a/room.c b/room.c
+index e45970e..b1043ba 100644
+--- a/room.c
++++ b/room.c
+@@ -193,5 +193,5 @@ room *create_room(player * p)
+     return 0;
+   }
+-  sprintf(id, "room.%d", unique);
++  snprintf(id, sizeof(id), "room.%d", unique);
+   do
+   {
+@@ -201,5 +201,5 @@ room *create_room(player * p)
+       {
+ 	unique++;
+-	sprintf(id, "room.%d", unique);
++	snprintf(id, sizeof(id), "room.%d", unique);
+ 	break;
+       }

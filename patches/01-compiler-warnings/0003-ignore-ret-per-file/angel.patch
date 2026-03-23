@@ -1,0 +1,18 @@
+diff --git a/angel.c b/angel.c
+index d394305..d50afbc 100644
+--- a/angel.c
++++ b/angel.c
+@@ -113,5 +113,5 @@ void pg_log(char *filename, char *string)
+   if (!no_tty)
+     printf("%s", stack);
+-  write(fd, stack, strlen(stack));
++  IGNORE_RET(write(fd, stack, strlen(stack)));
+   close(fd);
+ }
+@@ -400,5 +400,5 @@ int main(int argc, char *argv[])
+ 		for (; length; length--)
+ 		{
+-		  read(alive_fd, &dummy, 1);
++		  IGNORE_RET(read(alive_fd, &dummy, 1));
+ 		}
+ 	      }

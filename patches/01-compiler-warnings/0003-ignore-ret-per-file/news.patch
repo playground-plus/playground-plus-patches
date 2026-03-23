@@ -1,0 +1,32 @@
+diff --git a/news.c b/news.c
+index 9b1ba70..0de26fe 100644
+--- a/news.c
++++ b/news.c
+@@ -120,5 +120,5 @@ void sync_news(newsgroup * group, news_header * nh, char *body)
+       return;
+     }
+-    write(fd, body, strlen(body));
++    IGNORE_RET(write(fd, body, strlen(body)));
+     close(fd);
+   }
+@@ -168,5 +168,5 @@ void sync_group_news_headers(newsgroup * group)
+   }
+ 
+-  write(fd, oldstack, strlen(oldstack));
++  IGNORE_RET(write(fd, oldstack, strlen(oldstack)));
+   close(fd);
+   stack = oldstack;
+@@ -212,5 +212,5 @@ news_header *load_news_header(newsgroup * group, char *fname)
+     return (news_header *) NULL;
+   }
+-  fread(nh, sizeof(news_header), 1, ni);
++  IGNORE_RET(fread(nh, sizeof(news_header), 1, ni));
+   fclose(ni);
+ 
+@@ -569,5 +569,5 @@ void save_str_public(char *filename, char *str)
+     return;
+   }
+-  write(fd, str, strlen(str));
++  IGNORE_RET(write(fd, str, strlen(str)));
+   /* make sure we get the right privs ..no matter whut umask */
+   fchmod(fd, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);

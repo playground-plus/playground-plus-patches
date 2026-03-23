@@ -1,0 +1,302 @@
+diff --git a/intercom.c b/intercom.c
+index 33d69bb..dfaf800 100644
+--- a/intercom.c
++++ b/intercom.c
+@@ -638,5 +638,4 @@ static void parse_hello (talker_list * remote_talker, char *str)
+   char dummy_name[MAX_TALKER_NAME + 1];
+   char tmp_name[MAX_TALKER_NAME + 1];
+-  struct hostent *hp;
+   struct in_addr inet_address;
+   char *dynamic, *terminator, numeric_string[MAX_INET_ADDR];
+@@ -717,20 +716,25 @@ static void parse_hello (talker_list * remote_talker, char *str)
+   if (dynamic && *dynamic)
+     {
+-      hp = gethostbyname (dynamic);
+-      if (!hp)
+-	dynamic = 0;
+-      else
+-	{
+-          memcpy((char *)&inet_address,hp->h_addr,sizeof(struct in_addr));
+-          strcpy(numeric_string,inet_ntoa(inet_address));
+-          sprintf(remote_ip,"%d.%d.%d.%d",
+-                  remote_talker->num[0],
+-                  remote_talker->num[1],
+-                  remote_talker->num[2],
+-                  remote_talker->num[3]);
+-
+-          if (strcmp(numeric_string,remote_ip))
+-            dynamic=0;
+-	}
++      {
++        struct addrinfo hints, *res;
++        memset(&hints, 0, sizeof(hints));
++        hints.ai_family = AF_INET;
++        hints.ai_socktype = SOCK_STREAM;
++        if (getaddrinfo(dynamic, NULL, &hints, &res) != 0 || !res)
++          dynamic = 0;
++        else
++          {
++            memcpy(&inet_address, &((struct sockaddr_in *)res->ai_addr)->sin_addr, sizeof(struct in_addr));
++            freeaddrinfo(res);
++            strcpy(numeric_string,inet_ntoa(inet_address));
++            sprintf(remote_ip,"%d.%d.%d.%d",
++                    remote_talker->num[0],
++                    remote_talker->num[1],
++                    remote_talker->num[2],
++                    remote_talker->num[3]);
++            if (strcmp(numeric_string,remote_ip))
++              dynamic=0;
++          }
++      }
+       if (!dynamic)
+ 	{
+@@ -1609,5 +1613,4 @@ static void get_remote_list (talker_list * remote_talker, char *str)
+   char *name, *addr, *abbr, *port_str, *ptr, *oldstack;
+   int port, all_num, dots, num[4];
+-  struct hostent *hp;
+   struct in_addr inet_address;
+   char numeric_string[MAX_INET_ADDR];
+@@ -1695,9 +1698,15 @@ static void get_remote_list (talker_list * remote_talker, char *str)
+   {
+     /*Its an alpha address, we need to convert */
+-    hp = gethostbyname (addr);
+-    if (!hp)
+-      return;
+-    memcpy ((char *) &inet_address, hp->h_addr, sizeof (struct in_addr));
+-    strcpy (numeric_string, inet_ntoa (inet_address));
++    {
++      struct addrinfo hints, *res;
++      memset(&hints, 0, sizeof(hints));
++      hints.ai_family = AF_INET;
++      hints.ai_socktype = SOCK_STREAM;
++      if (getaddrinfo(addr, NULL, &hints, &res) != 0 || !res)
++        return;
++      memcpy(&inet_address, &((struct sockaddr_in *)res->ai_addr)->sin_addr, sizeof(struct in_addr));
++      freeaddrinfo(res);
++      strcpy(numeric_string, inet_ntoa(inet_address));
++    }
+   }
+ 
+@@ -1847,5 +1856,4 @@ static void informed_move (talker_list * remote_talker, char *str)
+   int dots, all_num;
+   char *site, *port = 0, *ptr, numeric_string[MAX_INET_ADDR], *oldstack;
+-  struct hostent *hp;
+   struct in_addr inet_address;
+   struct sockaddr_in sa;
+@@ -1887,21 +1895,22 @@ static void informed_move (talker_list * remote_talker, char *str)
+ 
+     /*Now see if we can lookup the name address */
+-    hp = 0;
+       inet_address.s_addr = inet_addr (numeric_string);
+ 
+-    if (inet_address.s_addr != -1)
++    if (inet_address.s_addr != (in_addr_t)-1)
+     {
+-      sa.sin_addr = inet_address;
++      char namebuf[NI_MAXHOST];
++      memset(&sa, 0, sizeof(sa));
+       sa.sin_family = AF_INET;
++      sa.sin_addr = inet_address;
+ 
+-      /*Do the name  lookup */
+-	  hp = gethostbyaddr ((char *) &(sa.sin_addr.s_addr),
+-			      sizeof (sa.sin_addr.s_addr), AF_INET);
++      /*Do the name lookup */
++      if (getnameinfo((struct sockaddr *)&sa, sizeof(sa),
++                      namebuf, sizeof(namebuf), NULL, 0, 0) == 0)
++        strcpy(remote_talker->addr, namebuf);
++      else
++        strcpy(remote_talker->addr, inet_ntoa(sa.sin_addr));
+     }
+-    /*If we found it, use it */
+-    if (hp)
+-	strcpy (remote_talker->addr, (const char *) hp->h_name);
+     else
+-	strcpy (remote_talker->addr, inet_ntoa (sa.sin_addr));
++      strcpy(remote_talker->addr, inet_ntoa(sa.sin_addr));
+ 
+   }
+@@ -1909,11 +1918,14 @@ static void informed_move (talker_list * remote_talker, char *str)
+   {
+     /*Its an alpha address, we need to convert */
+-      hp = gethostbyname (site);
+-    if (!hp)
+-      return;
+-    else
+     {
+-	  memcpy ((char *) &inet_address, hp->h_addr, sizeof (struct in_addr));
+-	  strcpy (numeric_string, inet_ntoa (inet_address));
++      struct addrinfo hints, *res;
++      memset(&hints, 0, sizeof(hints));
++      hints.ai_family = AF_INET;
++      hints.ai_socktype = SOCK_STREAM;
++      if (getaddrinfo(site, NULL, &hints, &res) != 0 || !res)
++        return;
++      memcpy(&inet_address, &((struct sockaddr_in *)res->ai_addr)->sin_addr, sizeof(struct in_addr));
++      freeaddrinfo(res);
++      strcpy(numeric_string, inet_ntoa(inet_address));
+     }
+   }
+@@ -2119,5 +2131,4 @@ static int get_new_talker_connection (void)
+   int new_fd, dummy = 0;
+   talker_list *new_var, *scan;
+-  struct hostent *hp;
+   struct linger lingerval;
+ 
+@@ -2170,10 +2181,16 @@ static int get_new_talker_connection (void)
+ 
+   /*If possible, get the name address too */
+-  hp = gethostbyaddr ((char *) &(sa.sin_addr.s_addr),
+-		      sizeof (sa.sin_addr.s_addr), AF_INET);
+-  if (hp)
+-    strcpy (new_var->addr, (const char *) hp->h_name);
+-  else
+-    strcpy (new_var->addr, inet_ntoa (sa.sin_addr));
++  {
++    char namebuf[NI_MAXHOST];
++    struct sockaddr_in sa_copy;
++    memset(&sa_copy, 0, sizeof(sa_copy));
++    sa_copy.sin_family = AF_INET;
++    memcpy(&sa_copy.sin_addr, &sa.sin_addr, sizeof(sa.sin_addr));
++    if (getnameinfo((struct sockaddr *)&sa_copy, sizeof(sa_copy),
++                    namebuf, sizeof(namebuf), NULL, 0, 0) == 0)
++      strcpy(new_var->addr, namebuf);
++    else
++      strcpy(new_var->addr, inet_ntoa(sa.sin_addr));
++  }
+ 
+   /*We have as much as we can get now. Lets wait for the HELLO */
+@@ -2471,5 +2488,4 @@ static void create_inet_socket (char *str)
+   int dummy = 0;
+   char hostname[101], *oldstack;
+-  struct hostent *hp;
+   talker_list *scan;
+   int local_errno;
+@@ -2499,11 +2515,17 @@ static void create_inet_socket (char *str)
+   gethostname (hostname, 100);
+ 
+-  hp = gethostbyname (hostname);
+-  if (hp == NULL)
+   {
+-      icom_log ("intercom", "Host machine does not exist");
+-    return;
++    struct addrinfo hints, *res;
++    memset(&hints, 0, sizeof(hints));
++    hints.ai_family = AF_INET;
++    hints.ai_socktype = SOCK_STREAM;
++    if (getaddrinfo(hostname, NULL, &hints, &res) != 0 || !res)
++    {
++        icom_log ("intercom", "Host machine does not exist");
++      return;
++    }
++    freeaddrinfo(res);
+   }
+-  main_socket.sin_family = hp->h_addrtype;
++  main_socket.sin_family = AF_INET;
+   main_socket.sin_port = htons (portnumber);
+   /*Add 1 to portnumber, as this will now refer to the main talkers port */
+@@ -2703,5 +2725,4 @@ int add_new_talker (char *str, int verbose)
+   char numeric_string[MAX_INET_ADDR];
+   int all_num, dots;
+-  struct hostent *hp;
+   struct in_addr inet_address;
+   struct sockaddr_in sa;
+@@ -2869,21 +2890,22 @@ int add_new_talker (char *str, int verbose)
+ 
+     /*Now see if we can lookup the name address */
+-    hp = 0;
+       inet_address.s_addr = inet_addr (numeric_string);
+ 
+-    if (inet_address.s_addr != -1)
++    if (inet_address.s_addr != (in_addr_t)-1)
+     {
+-      sa.sin_addr = inet_address;
++      char namebuf[NI_MAXHOST];
++      memset(&sa, 0, sizeof(sa));
+       sa.sin_family = AF_INET;
++      sa.sin_addr = inet_address;
+ 
+-      /*Do the name  lookup */
+-	  hp = gethostbyaddr ((char *) &(sa.sin_addr.s_addr),
+-			      sizeof (sa.sin_addr.s_addr), AF_INET);
++      /*Do the name lookup */
++      if (getnameinfo((struct sockaddr *)&sa, sizeof(sa),
++                      namebuf, sizeof(namebuf), NULL, 0, 0) == 0)
++        strcpy(new_talker->addr, namebuf);
++      else
++        strcpy(new_talker->addr, inet_ntoa(sa.sin_addr));
+     }
+-    /*If we found it, use it */
+-    if (hp)
+-	strcpy (new_talker->addr, (const char *) hp->h_name);
+     else
+-	strcpy (new_talker->addr, inet_ntoa (sa.sin_addr));
++      strcpy(new_talker->addr, inet_ntoa(sa.sin_addr));
+ 
+   }
+@@ -2891,17 +2913,20 @@ int add_new_talker (char *str, int verbose)
+   {
+     /*Its an alpha address, we need to convert */
+-      hp = gethostbyname (new_talker->addr);
+-    if (!hp)
+-    {
+-      new_talker->fd = -1;
+-      if (verbose > 0)
+-	    tell_personal (" Cannot resolve hostname to connect '%s %d'"
+-		      ,new_talker->addr, new_talker->port);
+-      return 0;
+-    }
+-    else
+     {
+-	  memcpy ((char *) &inet_address, hp->h_addr, sizeof (struct in_addr));
+-	  strcpy (numeric_string, inet_ntoa (inet_address));
++      struct addrinfo hints, *res;
++      memset(&hints, 0, sizeof(hints));
++      hints.ai_family = AF_INET;
++      hints.ai_socktype = SOCK_STREAM;
++      if (getaddrinfo(new_talker->addr, NULL, &hints, &res) != 0 || !res)
++      {
++        new_talker->fd = -1;
++        if (verbose > 0)
++          tell_personal (" Cannot resolve hostname to connect '%s %d'"
++                    ,new_talker->addr, new_talker->port);
++        return 0;
++      }
++      memcpy(&inet_address, &((struct sockaddr_in *)res->ai_addr)->sin_addr, sizeof(struct in_addr));
++      freeaddrinfo(res);
++      strcpy(numeric_string, inet_ntoa(inet_address));
+     }
+   }
+@@ -4013,5 +4038,4 @@ static void change_addr (char *str)
+   char new_ip[MAX_INET_ADDR];
+   char existing_ip[MAX_INET_ADDR];
+-  struct hostent *hp;
+   struct in_addr inet_address;
+   int dots, all_num;
+@@ -4062,14 +4086,17 @@ static void change_addr (char *str)
+   {
+     /*Its an alpha address, we need to convert */
+-      hp = gethostbyname (new_var);
+-    if (!hp)
+     {
+-	  tell_personal (" Cannot resolve hostname '%s'.", new_var);
+-      return;
+-    }
+-    else
+-    {
+-	  memcpy ((char *) &inet_address, hp->h_addr, sizeof (struct in_addr));
+-	  strcpy (new_ip, inet_ntoa (inet_address));
++      struct addrinfo hints, *res;
++      memset(&hints, 0, sizeof(hints));
++      hints.ai_family = AF_INET;
++      hints.ai_socktype = SOCK_STREAM;
++      if (getaddrinfo(new_var, NULL, &hints, &res) != 0 || !res)
++      {
++	    tell_personal (" Cannot resolve hostname '%s'.", new_var);
++        return;
++      }
++      memcpy(&inet_address, &((struct sockaddr_in *)res->ai_addr)->sin_addr, sizeof(struct in_addr));
++      freeaddrinfo(res);
++      strcpy(new_ip, inet_ntoa(inet_address));
+     }
+   }

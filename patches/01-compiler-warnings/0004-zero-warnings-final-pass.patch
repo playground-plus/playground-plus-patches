@@ -1,0 +1,1204 @@
+diff --git a/admin2.c b/admin2.c
+index 040c27a..3772454 100644
+--- a/admin2.c
++++ b/admin2.c
+@@ -77,5 +77,5 @@ void vlog(player * p, char *str)
+   struct dirent **de;
+   struct stat sbuf;
+-  char *oldstack = stack, path[160];
++  char *oldstack = stack, path[280];
+   int dc = 0, hits = 0, i;
+   file lf;
+@@ -173,5 +173,5 @@ void set_log_priv(player * p, char *str)
+ {
+   int npriv, fd;
+-  char *nstr, path[160];
++  char *nstr, path[280];
+   struct stat sbuf;
+ 
+@@ -228,5 +228,5 @@ void show_logs(player * p, char *str)
+   struct dirent **de;
+   struct stat sbuf;
+-  char *oldsmack = stack, path[160], tl[160], *pt;
++  char *oldsmack = stack, path[280], tl[260], *pt;
+   int dc = 0, hits = 0, i, compact = 0, t;
+ 
+@@ -274,6 +274,6 @@ void show_logs(player * p, char *str)
+     else
+     {
+-      memset(tl, 0, 160);
+-      snprintf(tl, 160, "%s", de[i]->d_name);
++      memset(tl, 0, sizeof(tl));
++      snprintf(tl, sizeof(tl), "%s", de[i]->d_name);
+       pt = strchr(tl, 0);
+       while (*pt-- != '.');
+@@ -3730,5 +3730,5 @@ void vscript(player * p, char *str)
+   struct dirent **de;
+   struct stat sbuf;
+-  char *oldstack = stack, path[160], *fr;
++  char *oldstack = stack, path[280], *fr;
+   int dc = 0, i, vemerg = 0;
+   file lf;
+diff --git a/angel.c b/angel.c
+index d50afbc..26aa184 100644
+--- a/angel.c
++++ b/angel.c
+@@ -463,8 +463,10 @@ file load_file(char *filename)
+   }
+   f.length = lseek(d, 0, SEEK_END);
++  if (f.length < 0)
++    f.length = 0;
+   lseek(d, 0, SEEK_SET);
+   f.where = (char *) MALLOC(f.length + 1);
+   memset(f.where, 0, f.length + 1);
+-  if (read(d, f.where, f.length) < 0)
++  if (f.length > 0 && read(d, f.where, f.length) < 0)
+   {
+     sprintf(oldstack, "Angel error reading file:%s", filename);
+diff --git a/editor.c b/editor.c
+index 094e18a..941074a 100644
+--- a/editor.c
++++ b/editor.c
+@@ -2263,4 +2263,7 @@ void	ewe_init_editor(void)
+ /* EWE support routine for searching functions - basically find the next in
+    whatever order is required */
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Warray-bounds"
++#pragma GCC diagnostic ignored "-Wstringop-overread"
+ int	ewe_find_next(player *p, int skip_first)
+ {
+@@ -2319,4 +2322,5 @@ int	ewe_find_next(player *p, int skip_first)
+   return 0;
+ }
++#pragma GCC diagnostic pop
+ 
+ 
+diff --git a/glue.c b/glue.c
+index a4b87c5..f53bd8d 100644
+--- a/glue.c
++++ b/glue.c
+@@ -2001,5 +2001,5 @@ void get_ps(player * p, char *str)
+ {
+   FILE *f;
+-  char psc[80], red[240], *oldstack = stack, psp[80];
++  char psc[88], red[240], *oldstack = stack, psp[80];
+   int my_pid = getpid();
+ 
+diff --git a/ident_server.c b/ident_server.c
+index db47bb8..0bd4515 100644
+--- a/ident_server.c
++++ b/ident_server.c
+@@ -527,5 +527,7 @@ void process_result(int slot)
+ 	char                *s;
+ 	char                *t = NULL;
++#if defined(DEBUG_IDENT)
+ 	char                *reply_text = NULL;
++#endif
+ 
+ 	s = scratch;
+@@ -535,5 +537,7 @@ void process_result(int slot)
+ 	s += sizeof(ident_identifier);
+ 	strcpy(s, "<ERROR>");
++#if defined(DEBUG_IDENT)
+ 	reply_text = s;
++#endif
+ #if defined(DEBUG_IDENT_TOO)
+ 	logid("ident", "Server: Processing result...\n");
+diff --git a/intercom.c b/intercom.c
+index 24fdeb1..46fcc99 100644
+--- a/intercom.c
++++ b/intercom.c
+@@ -157,5 +157,5 @@ static char *sys_time (time_t t)
+ /* log errors and things to file */
+ 
+-static void log (const char *filename, const char *string)
++static void icom_log (const char *filename, const char *string)
+ {
+   int fd, length;
+@@ -220,5 +220,5 @@ static void fail_shutdown (int line, const char *filename)
+      }
+      stack=end_string(stack);
+-     log("intercom",oldstack);
++     icom_log("intercom",oldstack);
+ 
+      stack=oldstack;
+@@ -256,5 +256,5 @@ static void close_intercom_main_socket (void)
+       I_SHUTDOWN (inet_fd, 2);
+       close (inet_fd);
+-      log ("intercom", "Closing main file descriptor");
++      icom_log ("intercom", "Closing main file descriptor");
+     inet_fd = -1;
+       close_all_sockets ();
+@@ -267,5 +267,5 @@ static void fatal_error (const char *filename, const char *string)
+   stack = stack_start;
+ 
+-  log (filename, string);
++  icom_log (filename, string);
+ 
+   close_intercom_main_socket ();
+@@ -280,5 +280,5 @@ static void sigpipe (int dummy)
+ static void sighup (int dummy)
+ {
+-  log ("intercom", "Hangup received. Dying");
++  icom_log ("intercom", "Hangup received. Dying");
+   closedown = 1;
+   return;
+@@ -632,4 +632,5 @@ static void parse_hello (talker_list * remote_talker, char *str)
+   int name_match;
+   char dummy_name[MAX_TALKER_NAME + 1];
++  char tmp_name[MAX_TALKER_NAME + 1];
+   struct hostent *hp;
+   struct in_addr inet_address;
+@@ -766,14 +767,14 @@ static void parse_hello (talker_list * remote_talker, char *str)
+     while (!known && name_match)
+     {
+-	  strcpy (dummy_name, remote_talker->name);
+-      dummy_name[MAX_TALKER_NAME - 2] = 0;
++	  strcpy (tmp_name, remote_talker->name);
++      tmp_name[MAX_TALKER_NAME - 2] = 0;
+       if (name_match > 9)
+-        dummy_name[MAX_TALKER_NAME - 3] = 0;
++        tmp_name[MAX_TALKER_NAME - 3] = 0;
+       if (name_match > 99)
+-        dummy_name[MAX_TALKER_NAME - 4] = 0;
++        tmp_name[MAX_TALKER_NAME - 4] = 0;
+       if (name_match > 999)
+-        dummy_name[MAX_TALKER_NAME - 5] = 0;
++        tmp_name[MAX_TALKER_NAME - 5] = 0;
+ 
+-	  sprintf (dummy_name, "%s%d", dummy_name, name_match);
++	  snprintf (dummy_name, sizeof (dummy_name), "%s%d", tmp_name, name_match);
+ 
+ 	  known = match_talker_name (dummy_name);
+@@ -892,5 +893,5 @@ static void parse_validation_request (talker_list * remote_talker, char *str)
+   if (!str || !*str)
+   {
+-      log ("intercom", "Empty validation string");
++      icom_log ("intercom", "Empty validation string");
+       I_SHUTDOWN (remote_talker->fd, 2);
+       do_close (remote_talker);
+@@ -905,5 +906,5 @@ static void parse_validation_request (talker_list * remote_talker, char *str)
+   if (!validation_str || !*validation_str || !*port_str)
+   {
+-      log ("intercom", "Incorrect validation string");
++      icom_log ("intercom", "Incorrect validation string");
+       I_SHUTDOWN (remote_talker->fd, 2);
+       do_close (remote_talker);
+@@ -918,5 +919,5 @@ static void parse_validation_request (talker_list * remote_talker, char *str)
+   {
+     /*This was a validation request from an unknown server. Kill it */
+-      log ("intercom", "Unknown talker sent validation. Killed.");
++      icom_log ("intercom", "Unknown talker sent validation. Killed.");
+ 
+       I_SHUTDOWN (remote_talker->fd, 2);
+@@ -937,5 +938,5 @@ static void check_validation (talker_list * remote_talker, char *str)
+   if (!str || !*str)
+   {
+-      log ("intercom", "Empty validation reply string");
++      icom_log ("intercom", "Empty validation reply string");
+       I_SHUTDOWN (remote_talker->fd, 2);
+       do_close (remote_talker);
+@@ -950,5 +951,5 @@ static void check_validation (talker_list * remote_talker, char *str)
+   if (!validation_str || !*validation_str || !*port_str)
+   {
+-      log ("intercom", "Incorrect validation reply string");
++      icom_log ("intercom", "Incorrect validation reply string");
+       I_SHUTDOWN (remote_talker->fd, 2);
+       do_close (remote_talker);
+@@ -963,5 +964,5 @@ static void check_validation (talker_list * remote_talker, char *str)
+   {
+     /*This was a validation request from an unknown server. Kill it */
+-      log ("intercom", "Unknown talker sent reply validation. Killed.");
++      icom_log ("intercom", "Unknown talker sent reply validation. Killed.");
+ 
+       I_SHUTDOWN (remote_talker->fd, 2);
+@@ -1008,5 +1009,5 @@ static void parse_in_user_tell_command (talker_list * remote_talker, char *str)
+   if (!str || !*str)
+   {
+-      log ("intercom", "Bad user message sent");
++      icom_log ("intercom", "Bad user message sent");
+     return;
+   }
+@@ -1017,5 +1018,5 @@ static void parse_in_user_tell_command (talker_list * remote_talker, char *str)
+   else
+   {
+-      log ("intercom", "Bad user message sent");
++      icom_log ("intercom", "Bad user message sent");
+     return;
+   }
+@@ -1031,5 +1032,5 @@ static void parse_in_user_tell_command (talker_list * remote_talker, char *str)
+   if (!from_name || !*from_name || !job_str || !*job_str || !msg || !*msg)
+   {
+-      log ("intercom", "Bad user message sent");
++      icom_log ("intercom", "Bad user message sent");
+     return;
+   }
+@@ -1073,5 +1074,5 @@ static void parse_in_user_remote_command (talker_list * remote_talker, char *str
+   if (!str || !*str)
+   {
+-      log ("intercom", "Bad user message sent");
++      icom_log ("intercom", "Bad user message sent");
+     return;
+   }
+@@ -1082,5 +1083,5 @@ static void parse_in_user_remote_command (talker_list * remote_talker, char *str
+   else
+   {
+-      log ("intercom", "Bad user message sent");
++      icom_log ("intercom", "Bad user message sent");
+     return;
+   }
+@@ -1096,5 +1097,5 @@ static void parse_in_user_remote_command (talker_list * remote_talker, char *str
+   if (!from_name || !*from_name || !job_str || !*job_str || !msg || !*msg)
+   {
+-      log ("intercom", "Bad user message sent");
++      icom_log ("intercom", "Bad user message sent");
+     return;
+   }
+@@ -1264,4 +1265,6 @@ static void parse_in_user_say_command (talker_list * remote_talker, char *str)
+ {
+   char *name, *msg = 0, *ptr, *oldstack;
++  char tmp_name[MAX_NAME + 1];
++  char tmp_msg[MAX_PACKET + 1];
+   const char *method;
+ 
+@@ -1275,5 +1278,5 @@ static void parse_in_user_say_command (talker_list * remote_talker, char *str)
+   if (!name || !*name || !msg || !*msg)
+   {
+-      log ("intercom", "Invalid string in parse_in_user_say_command");
++      icom_log ("intercom", "Invalid string in parse_in_user_say_command");
+     return;
+   }
+@@ -1296,5 +1299,9 @@ static void parse_in_user_say_command (talker_list * remote_talker, char *str)
+   }
+ 
+-  sprintf (oldstack, " %s@%s %s '%s'", name, remote_talker->abbr, method, msg);
++  strncpy (tmp_name, name, sizeof (tmp_name) - 1);
++  tmp_name[sizeof (tmp_name) - 1] = 0;
++  strncpy (tmp_msg, msg, sizeof (tmp_msg) - 1);
++  tmp_msg[sizeof (tmp_msg) - 1] = 0;
++  sprintf (oldstack, " %s@%s %s '%s'", tmp_name, remote_talker->abbr, method, tmp_msg);
+   stack = end_string (oldstack);
+ 
+@@ -1309,4 +1316,6 @@ static void parse_in_user_emote_command (talker_list * remote_talker, char *str)
+ {
+   char *name, *msg = 0, *oldstack;
++  char tmp_name[MAX_NAME + 1];
++  char tmp_msg[MAX_PACKET + 1];
+ 
+   name = str;
+@@ -1319,5 +1328,5 @@ static void parse_in_user_emote_command (talker_list * remote_talker, char *str)
+   if (!name || !*name || !msg || !*msg)
+   {
+-      log ("intercom", "Invalid string in parse_in_user_emote_command");
++      icom_log ("intercom", "Invalid string in parse_in_user_emote_command");
+     return;
+   }
+@@ -1325,8 +1334,12 @@ static void parse_in_user_emote_command (talker_list * remote_talker, char *str)
+   oldstack = stack;
+ 
+-  if (*msg == '\'')
+-    sprintf (oldstack, "%s@%s%s", name, remote_talker->abbr, msg);
++  strncpy (tmp_name, name, sizeof (tmp_name) - 1);
++  tmp_name[sizeof (tmp_name) - 1] = 0;
++  strncpy (tmp_msg, msg, sizeof (tmp_msg) - 1);
++  tmp_msg[sizeof (tmp_msg) - 1] = 0;
++  if (tmp_msg[0] == '\'')
++    sprintf (oldstack, "%s@%s%s", tmp_name, remote_talker->abbr, tmp_msg);
+   else
+-    sprintf (oldstack, "%s@%s %s", name, remote_talker->abbr, msg);
++    sprintf (oldstack, "%s@%s %s", tmp_name, remote_talker->abbr, tmp_msg);
+ 
+   stack = end_string (oldstack);
+@@ -1471,5 +1484,5 @@ static void parse_reply_from_remote (talker_list * remote_talker, char *str)
+   if (!str || !*str || !*(str + 1))
+   {
+-      log ("intercom", "Bad reply received for remote command result.");
++      icom_log ("intercom", "Bad reply received for remote command result.");
+     return;
+   }
+@@ -1487,5 +1500,5 @@ static void parse_reply_from_remote (talker_list * remote_talker, char *str)
+   if (!name || !*name)
+   {
+-      log ("error", "Invalid format in parse_reply_from_remote");
++      icom_log ("error", "Invalid format in parse_reply_from_remote");
+     return;
+   }
+@@ -1594,4 +1607,6 @@ static void get_remote_list (talker_list * remote_talker, char *str)
+   struct in_addr inet_address;
+   char numeric_string[MAX_INET_ADDR];
++  char tmp_name[MAX_TALKER_NAME];
++  char tmp_abbr[MAX_TALKER_ABBR];
+   talker_list *scan;
+   char *dynamic, *terminator;
+@@ -1669,5 +1684,5 @@ static void get_remote_list (talker_list * remote_talker, char *str)
+     if (dots != 3)
+       return;
+-      strncpy (numeric_string, addr, MAX_INET_ADDR - 1);
++    strncpy (numeric_string, addr, MAX_INET_ADDR - 1);
+     numeric_string[MAX_INET_ADDR - 1] = 0;
+   }
+@@ -1675,9 +1690,9 @@ static void get_remote_list (talker_list * remote_talker, char *str)
+   {
+     /*Its an alpha address, we need to convert */
+-      hp = gethostbyname (addr);
++    hp = gethostbyname (addr);
+     if (!hp)
+       return;
+-      memcpy ((char *) &inet_address, hp->h_addr, sizeof (struct in_addr));
+-      strcpy (numeric_string, inet_ntoa (inet_address));
++    memcpy ((char *) &inet_address, hp->h_addr, sizeof (struct in_addr));
++    strcpy (numeric_string, inet_ntoa (inet_address));
+   }
+ 
+@@ -1700,22 +1715,28 @@ static void get_remote_list (talker_list * remote_talker, char *str)
+ 	   !strcasecmp (scan->addr, addr)) &&
+ 	scan->port == port)
++    {
+       /*Its the same site, so we dont want it */
+       return;
+-      if (dynamic && *dynamic && !strcasecmp (scan->dynamic, dynamic) &&
+-	  scan->port == port)
+-	return;
++    }
++    if (dynamic && *dynamic && !strcasecmp (scan->dynamic, dynamic) &&
++	scan->port == port)
++      return;
+   }
+ 
+   /*This is a new talker we DO want, so add it */
++  strncpy (tmp_name, name, sizeof (tmp_name) - 1);
++  tmp_name[sizeof (tmp_name) - 1] = 0;
++  strncpy (tmp_abbr, abbr, sizeof (tmp_abbr) - 1);
++  tmp_abbr[sizeof (tmp_abbr) - 1] = 0;
+   oldstack = stack;
+-  sprintf(oldstack,"%s:%s:%d.%d.%d.%d:%s:F:%ld:%s",name,abbr,num[0],
++  sprintf(oldstack,"%s:%s:%d.%d.%d.%d:%s:F:%ld:%s",tmp_name,tmp_abbr,num[0],
+           num[1],num[2],num[3],port_str,system_time,
+           dynamic&&*dynamic?dynamic:"");
+   stack = end_string (oldstack);
+-  
++
+   if (add_new_talker (oldstack, 0))
+   {
+     sprintf (oldstack, "Talker '%s' just informed us of talker '%s'. Added to the"
+-  	    " database as a banished talker.", remote_talker->name, name);
++  	    " database as a banished talker.", remote_talker->name, tmp_name);
+     stack = end_string (oldstack);
+     tell_talker_su (oldstack);
+@@ -1803,5 +1824,5 @@ static void return_room_look (talker_list * remote_talker, char *str)
+   if (!user_list || !*user_list || !*count_str || !job_str || !*job_str)
+   {
+-      log ("intercom", "Bad string in return_room_look");
++      icom_log ("intercom", "Bad string in return_room_look");
+     return;
+   }
+@@ -1835,5 +1856,5 @@ static void informed_move (talker_list * remote_talker, char *str)
+   if (!port || !*port || !site || !*site)
+   {
+-      log ("intercom", "Bad string from informed_move");
++      icom_log ("intercom", "Bad string from informed_move");
+     return;
+   }
+@@ -1953,5 +1974,5 @@ static void parse_remote_talker_input (talker_list * remote_talker, int validate
+       do_close (remote_talker);
+ 
+-      log ("intercom", "PANIC on FIONREAD on remote_talker->fd.");
++      icom_log ("intercom", "PANIC on FIONREAD on remote_talker->fd.");
+ 
+     return;
+@@ -2101,10 +2122,10 @@ static int get_new_talker_connection (void)
+   if (new_fd < 0)
+   {
+-      log ("intercom", "Failed to accept on inet_fd");
++      icom_log ("intercom", "Failed to accept on inet_fd");
+     return -1;
+   }
+   if (ioctl (new_fd, FIONBIO, &dummy) < 0)
+   {
+-      log ("intercom", "Failed to set non-blocking on incoming"
++      icom_log ("intercom", "Failed to set non-blocking on incoming"
+ 	" remote talker.");
+       I_SHUTDOWN (new_fd, 2);
+@@ -2167,5 +2188,5 @@ static int create_main_intercom_socket (const char *path)
+   if (unix_fd < 0)
+   {
+-      log ("intercom", "Failed to create unix socket.");
++      icom_log ("intercom", "Failed to create unix socket.");
+     return -1;
+   }
+@@ -2175,10 +2196,10 @@ static int create_main_intercom_socket (const char *path)
+   if (bind (unix_fd, (struct sockaddr *) &sa, sizeof (sa)) < 0)
+   {
+-      log ("intercom", "Failed to bind to unix socket.");
++      icom_log ("intercom", "Failed to bind to unix socket.");
+     return -1;
+   }
+   if (listen (unix_fd, 1) < 0)
+   {
+-      log ("intercom", "Failed to listen at unix socket");
++      icom_log ("intercom", "Failed to listen at unix socket");
+       I_SHUTDOWN (unix_fd, 2);
+       close (unix_fd);
+@@ -2187,5 +2208,5 @@ static int create_main_intercom_socket (const char *path)
+     return -1;
+   }
+-  log ("intercom", "Unix socket bound and listening.");
++  icom_log ("intercom", "Unix socket bound and listening.");
+ 
+   return unix_fd;
+@@ -2202,8 +2223,8 @@ static int get_unix_fd_input (void)
+   if (talker_fd < 0)
+   {
+-      log ("intercom", "Failed to accept on unix_fd");
++      icom_log ("intercom", "Failed to accept on unix_fd");
+     return -1;
+   }
+-  log ("intercom", "Connected intercom to talker");
++  icom_log ("intercom", "Connected intercom to talker");
+ 
+   server_net.established = system_time;
+@@ -2221,5 +2242,5 @@ void send_to_talker (const char *fmt,...)
+   if (!fmt || !*fmt)
+   {
+-      log ("intercom", "Empty string in send_to_talker");
++      icom_log ("intercom", "Empty string in send_to_talker");
+     return;
+   }
+@@ -2230,5 +2251,5 @@ void send_to_talker (const char *fmt,...)
+   if (!*oldstack)
+   {
+-      log ("intercom", "Tried to send null string to server.");
++      icom_log ("intercom", "Tried to send null string to server.");
+     return;
+   }
+@@ -2252,5 +2273,5 @@ static void request_port_from_talker (void)
+ {
+   /*Send message to the talker requesting info on what port to run on */
+-  log ("intercom", "Requesting port number from talker");
++  icom_log ("intercom", "Requesting port number from talker");
+ 
+   send_to_talker ("%c", REQUEST_PORTNUMBER);
+@@ -2267,5 +2288,5 @@ int tell_remote_talker (talker_list * remote_talker, const char *fmt,...)
+   if (!fmt || !*fmt)
+   {
+-      log ("intercom", "Tried to write NULL to remote talker");
++      icom_log ("intercom", "Tried to write NULL to remote talker");
+     return -1;
+   }
+@@ -2392,5 +2413,5 @@ int connect_new_talker (talker_list * new_link)
+   if (new_link->fd < 0)
+   {
+-      log ("intercom", "Failed to create socket for remote link");
++      icom_log ("intercom", "Failed to create socket for remote link");
+     return 0;
+   }
+@@ -2454,5 +2475,5 @@ static void create_inet_socket (char *str)
+   if (!*str)
+   {
+-      log ("intercom", "Talker sent zero length portnumber. Re-requesting.");
++      icom_log ("intercom", "Talker sent zero length portnumber. Re-requesting.");
+       request_port_from_talker ();
+     return;
+@@ -2464,5 +2485,5 @@ static void create_inet_socket (char *str)
+ 	    portnumber);
+       stack = end_string (oldstack);
+-      log ("intercom", oldstack);
++      icom_log ("intercom", oldstack);
+     stack = oldstack;
+       request_port_from_talker ();
+@@ -2476,5 +2497,5 @@ static void create_inet_socket (char *str)
+   if (hp == NULL)
+   {
+-      log ("intercom", "Host machine does not exist");
++      icom_log ("intercom", "Host machine does not exist");
+     return;
+   }
+@@ -2488,5 +2509,5 @@ static void create_inet_socket (char *str)
+   if (inet_fd < 0)
+   {
+-      log ("intercom", "Couldnt grab inet_fd socket");
++      icom_log ("intercom", "Couldnt grab inet_fd socket");
+     inet_fd = -1;
+     return;
+@@ -2495,5 +2516,5 @@ static void create_inet_socket (char *str)
+   if (setsockopt (inet_fd, SOL_SOCKET, SO_REUSEADDR, (char *) &dummy, sizeof (dummy))
+       < 0)
+-    log ("intercom", "Couldnt set reuse address on inet_fd, ignoring.");
++    icom_log ("intercom", "Couldnt set reuse address on inet_fd, ignoring.");
+   lingerval.l_onoff = 1;
+   lingerval.l_linger = 0;
+@@ -2506,5 +2527,5 @@ static void create_inet_socket (char *str)
+   if (ioctl (inet_fd, FIONBIO, &dummy) < 0)
+   {
+-      log ("intercom", "Couldnt set non-blocking on inet_fd.");
++      icom_log ("intercom", "Couldnt set non-blocking on inet_fd.");
+       close (inet_fd);
+     inet_fd = -1;
+@@ -2514,21 +2535,21 @@ static void create_inet_socket (char *str)
+   {
+     local_errno = errno;
+-      log ("intercom", "Couldnt bind inet_fd to port");
++      icom_log ("intercom", "Couldnt bind inet_fd to port");
+     switch (local_errno)
+     {
+       case EBADF:
+-	  log ("intercom", "Bad file descriptor");
++	  icom_log ("intercom", "Bad file descriptor");
+ 	break;
+       case EINVAL:
+-	  log ("intercom", "Already bound.");
++	  icom_log ("intercom", "Already bound.");
+ 	break;
+       case EACCES:
+-	  log ("intercom", "Privillaged port");
++	  icom_log ("intercom", "Privillaged port");
+ 	break;
+       case EADDRINUSE:
+-	  log ("intercom", "Address in use.");
++	  icom_log ("intercom", "Address in use.");
+ 	break;
+       default:
+-	  log ("intercom", "errno failed.");
++	  icom_log ("intercom", "errno failed.");
+ 	break;
+     }
+@@ -2541,5 +2562,5 @@ static void create_inet_socket (char *str)
+   if (listen (inet_fd, 5) < 0)
+   {
+-      log ("intercom", "Failed on listen. Closing inet_fd.");
++      icom_log ("intercom", "Failed on listen. Closing inet_fd.");
+       I_SHUTDOWN (inet_fd, 2);
+       close (inet_fd);
+@@ -2550,5 +2571,5 @@ static void create_inet_socket (char *str)
+   sprintf (oldstack, "inet_fd bound and listening to port %d", portnumber - 1);
+   stack = end_string (oldstack);
+-  log ("intercom", oldstack);
++  icom_log ("intercom", oldstack);
+   stack = oldstack;
+ 
+@@ -2586,5 +2607,5 @@ void tell_personal_inc_ref (job_list * this_job, const char *fmt,...)
+   if (current_name[0] == '\0')
+   {
+-      log ("intercom", "No name to send personal message to.");
++      icom_log ("intercom", "No name to send personal message to.");
+     return;
+   }
+@@ -2623,5 +2644,5 @@ void tell_personal (const char *fmt,...)
+   if (current_name[0] == '\0')
+   {
+-      log ("intercom", "No name to send personal message to.");
++      icom_log ("intercom", "No name to send personal message to.");
+     return;
+   }
+@@ -3099,5 +3120,5 @@ static void add_new_server_to_file (char *str)
+   }
+   else
+-    log ("intercom", "Failed to open database list for addition");
++    icom_log ("intercom", "Failed to open database list for addition");
+ 
+   return;
+@@ -3132,5 +3153,5 @@ static void read_talker_database (void)
+   }
+   else
+-    log ("intercom", "Tried to open list of talkers but failed");
++    icom_log ("intercom", "Tried to open list of talkers but failed");
+ 
+   return;
+@@ -3539,5 +3560,5 @@ static void do_out_user_command (char *str)
+   if (!str || !*str || !*(str + 1))
+   {
+-      log ("intercom", "User command with no body");
++      icom_log ("intercom", "User command with no body");
+     return;
+   }
+@@ -3623,5 +3644,5 @@ return_command_with_string (talker_list * remote_server,
+   if (!str || !*str)
+   {
+-      log ("intercom", "Returned empty who list from server");
++      icom_log ("intercom", "Returned empty who list from server");
+     return;
+   }
+@@ -3645,5 +3666,5 @@ static void parse_server_reply (char *str)
+   if (!str || !*str)
+   {
+-      log ("intercom", "Talker sent empty reply to request");
++      icom_log ("intercom", "Talker sent empty reply to request");
+     return;
+   }
+@@ -3663,5 +3684,5 @@ static void parse_server_reply (char *str)
+   if (!name || !*name)
+   {
+-      log ("intercom", " Invalid line to parse in parse_server_reply");
++      icom_log ("intercom", " Invalid line to parse in parse_server_reply");
+     return;
+   }
+@@ -3680,5 +3701,5 @@ static void parse_server_reply (char *str)
+   if (!this_job->originator[0])
+   {
+-      log ("intercom", "No return talker address in reply request.");
++      icom_log ("intercom", "No return talker address in reply request.");
+     return;
+   }
+@@ -3790,5 +3811,5 @@ void sync_talkers ()
+   if (!fp)
+   {
+-      log ("intercom", "ERROR: Couldnt open intercom database file.");
++      icom_log ("intercom", "ERROR: Couldnt open intercom database file.");
+     return;
+   }
+@@ -3823,7 +3844,8 @@ void sync_talkers ()
+     else
+     {
+-      prev->next = scan->next;
+-	  FREE (scan);
++      talker_list *dead = scan;
++      prev->next = dead->next;
+       scan = prev;
++      FREE (dead);
+     }
+   }
+@@ -3843,5 +3865,5 @@ static void delete_link (char *str)
+   if (!str || !*str)
+   {
+-      log ("intercom", "No talker name specified to delete");
++      icom_log ("intercom", "No talker name specified to delete");
+     return;
+   }
+@@ -3890,5 +3912,5 @@ static void change_name (char *str)
+   if (!new_var || !*new_var || !str || !*str)
+   {
+-      log ("intercom", "Bad message passed to change_name");
++      icom_log ("intercom", "Bad message passed to change_name");
+     return;
+   }
+@@ -3941,5 +3963,5 @@ static void change_abbr (char *str)
+   if (!new_var || !*new_var || !str || !*str)
+   {
+-      log ("intercom", "Bad message passed to change_abbr");
++      icom_log ("intercom", "Bad message passed to change_abbr");
+     return;
+   }
+@@ -3998,5 +4020,5 @@ static void change_addr (char *str)
+   if (!new_var || !*new_var || !str || !*str)
+   {
+-      log ("intercom", "Bad message passed to change_address");
++      icom_log ("intercom", "Bad message passed to change_address");
+     return;
+   }
+@@ -4104,5 +4126,5 @@ static void change_port (char *str)
+   if (!new_var || !*new_var || !str || !*str)
+   {
+-      log ("intercom", "Bad message passed to change_port");
++      icom_log ("intercom", "Bad message passed to change_port");
+     return;
+   }
+@@ -4164,5 +4186,5 @@ static void banish_site (char *str)
+   if (!str || !*str)
+   {
+-      log ("intercom", "Sent bad string to banish_site()");
++      icom_log ("intercom", "Sent bad string to banish_site()");
+     return;
+   }
+@@ -4207,5 +4229,5 @@ static void unhide_entry (char *str)
+   if (!str || !*str)
+   {
+-      log ("intercom", "Sent bad string to unhide_entry()");
++      icom_log ("intercom", "Sent bad string to unhide_entry()");
+     return;
+   }
+@@ -4238,5 +4260,5 @@ static void hide_entry (char *str)
+   if (!str || !*str)
+   {
+-      log ("intercom", "Sent bad string to hide_entry()");
++      icom_log ("intercom", "Sent bad string to hide_entry()");
+     return;
+   }
+@@ -4497,5 +4519,5 @@ static void reply_room_look_global (char *str)
+   if (!job_str || !*job_str || !msg || !*msg)
+   {
+-      log ("intercom", "Invalid message sent to reply_room_look_global");
++      icom_log ("intercom", "Invalid message sent to reply_room_look_global");
+     return;
+   }
+@@ -4599,5 +4621,5 @@ static void parse_talker_input (void)
+     closedown = 1;
+ 
+-      log ("intercom", "PANIC on FIONREAD on talker_fd.");
++      icom_log ("intercom", "PANIC on FIONREAD on talker_fd.");
+ 
+     return;
+@@ -4609,5 +4631,5 @@ static void parse_talker_input (void)
+     talker_fd = -1;
+     closedown = 1;
+-      log ("intercom", "Link died on talker_fd");
++      icom_log ("intercom", "Link died on talker_fd");
+     return;
+   }
+@@ -4626,5 +4648,5 @@ static void parse_talker_input (void)
+       if (read (talker_fd, &c, 1) != 1)
+     {
+-	  log ("intercom", "Read error on talker_fd socket");
++	  icom_log ("intercom", "Read error on talker_fd socket");
+ 	  I_SHUTDOWN (talker_fd, 2);
+ 	  close (talker_fd);
+@@ -4816,14 +4838,14 @@ void get_config (void)
+   config_msg = load_file ("soft/config.msg");
+ 
+-  log ("intercom", "Intercom booting");
++  icom_log ("intercom", "Intercom booting");
+ 
+   if (strchr (get_config_msg ("talker_name"), ':'))
+   {
+-      log ("intercom", "In soft/config.msg, talker_name may NOT have a : in it. Not booted");
++      icom_log ("intercom", "In soft/config.msg, talker_name may NOT have a : in it. Not booted");
+       exit (-1);
+   }
+   if (strchr (get_config_msg ("intercom_abbr"), ':'))
+   {
+-      log ("intercom", "In soft/config.msg, intercom_abbr may NOT have a : in it. Not booted");
++      icom_log ("intercom", "In soft/config.msg, intercom_abbr may NOT have a : in it. Not booted");
+       exit (-1);
+   }
+@@ -4833,10 +4855,10 @@ void get_config (void)
+   if (strchr (get_config_msg ("talker_name"), '^'))
+   {
+-      log ("intercom", "Colour in your talker_name causes problems on other talkers. Intercom not booted");
++      icom_log ("intercom", "Colour in your talker_name causes problems on other talkers. Intercom not booted");
+       exit (-1);
+   }
+   if (strchr (get_config_msg ("intercom_abbr"), ':'))
+   {
+-      log ("intercom", "Colour in your intercom_abbr causes problems on other talkers. Intercom not booted");
++      icom_log ("intercom", "Colour in your intercom_abbr causes problems on other talkers. Intercom not booted");
+       exit (-1);
+   }
+@@ -4846,10 +4868,10 @@ void get_config (void)
+   if (!strcasecmp(get_config_msg ("talker_name"), "playground plus"))
+   {
+-      log ("intercom", "Your talker name needs to be changed from 'Playground Plus'. Intercom not booted.");
++      icom_log ("intercom", "Your talker name needs to be changed from 'Playground Plus'. Intercom not booted.");
+       exit (-1);
+   }
+   if (!strcasecmp (get_config_msg ("intercom_abbr"), "pgp"))
+   {
+-      log ("intercom", "Your intercom alias needs to be changed from 'pgp'. Intercom not booted");
++      icom_log ("intercom", "Your intercom alias needs to be changed from 'pgp'. Intercom not booted");
+       exit (-1);
+   }
+@@ -4936,5 +4958,5 @@ extern int main (int argc, char **argv)
+   if (chdir (ROOT))
+   {
+-      log ("intercom", " Cannot change to root directory.");
++      icom_log ("intercom", " Cannot change to root directory.");
+       exit (1);
+   }
+@@ -4957,5 +4979,5 @@ extern int main (int argc, char **argv)
+   if (failed == 5)
+   {
+-      log ("intercom", "Repeated fails to create unix socket, aborting.");
++      icom_log ("intercom", "Repeated fails to create unix socket, aborting.");
+       exit (1);
+   }
+@@ -4984,5 +5006,5 @@ extern int main (int argc, char **argv)
+     {
+       stack = stack_start;
+-	  log ("intercom", "Bad stack in main loop. Recovered.");
++	  icom_log ("intercom", "Bad stack in main loop. Recovered.");
+     }
+     if ((now != last_click) && system_time % 10 == 0)
+@@ -5136,5 +5158,5 @@ extern int main (int argc, char **argv)
+   sync_talkers ();
+ 
+-  log ("intercom", "Shutdown complete.");
++  icom_log ("intercom", "Shutdown complete.");
+ 
+   return 0;
+@@ -5154,5 +5176,5 @@ file load_file (char *filename)
+       sprintf (oldstack, "Intercom can't find file:%s", filename);
+       stack = end_string (oldstack);
+-      log ("error", oldstack);
++      icom_log ("error", oldstack);
+       f.where = (char *) MALLOC (1);
+     *(char *) f.where = 0;
+@@ -5162,12 +5184,14 @@ file load_file (char *filename)
+   }
+   f.length = lseek (d, 0, SEEK_END);
++  if (f.length < 0)
++    f.length = 0;
+   lseek (d, 0, SEEK_SET);
+   f.where = (char *) MALLOC (f.length + 1);
+   memset (f.where, 0, f.length + 1);
+-  if (read (d, f.where, f.length) < 0)
++  if (f.length > 0 && read (d, f.where, f.length) < 0)
+   {
+       sprintf (oldstack, "Intercom error reading file:%s", filename);
+       stack = end_string (oldstack);
+-      log ("error", oldstack);
++      icom_log ("error", oldstack);
+       f.where = (char *) MALLOC (1);
+     *(char *) f.where = 0;
+@@ -5190,5 +5214,5 @@ char *get_config_msg (char *type)
+   if (!config_msg.where || !*config_msg.where)
+   {
+-      log ("error", "Intercom : Softmsg file for config_msg aint loaded!");
++      icom_log ("error", "Intercom : Softmsg file for config_msg aint loaded!");
+       exit (-1);
+   }
+@@ -5196,5 +5220,5 @@ char *get_config_msg (char *type)
+   if (!got || !*got)
+   {
+-      log ("error", "Intercom : Softmsg in config_msg isnt there!");
++      icom_log ("error", "Intercom : Softmsg in config_msg isnt there!");
+       exit (-1);
+   }
+@@ -5212,4 +5236,7 @@ static void make_unique_but (talker_list * safe, talker_list * remote_talker)
+   char dummy_name[MAX_TALKER_NAME];
+   char dummy_abbr[MAX_TALKER_ABBR];
++  char tmp_name[MAX_TALKER_NAME];
++  char tmp_abbr[MAX_TALKER_ABBR];
++  char build_abbr[MAX_TALKER_ABBR + 16];
+   int loopa;
+   talker_list *match;
+@@ -5221,15 +5248,15 @@ static void make_unique_but (talker_list * safe, talker_list * remote_talker)
+     {
+       loopa++;
+-      strcpy (dummy_name, remote_talker->name);
+-      length = strlen (dummy_name);
+-      dummy_name[MAX_TALKER_NAME - 2] = 0;
++      strcpy (tmp_name, remote_talker->name);
++      length = strlen (tmp_name);
++      tmp_name[MAX_TALKER_NAME - 2] = 0;
+       if (loopa > 9)
+-	dummy_name[MAX_TALKER_NAME - 3] = 0;
++	tmp_name[MAX_TALKER_NAME - 3] = 0;
+       if (loopa > 99)
+-	dummy_name[MAX_TALKER_NAME - 4] = 0;
++	tmp_name[MAX_TALKER_NAME - 4] = 0;
+       if (loopa > 999)
+-	dummy_name[MAX_TALKER_NAME - 5] = 0;
++	tmp_name[MAX_TALKER_NAME - 5] = 0;
+ 
+-      sprintf (dummy_name, "%s%d", dummy_name, loopa);
++      snprintf (dummy_name, sizeof (dummy_name), "%s%d", tmp_name, loopa);
+       match = match_talker_name (dummy_name);
+     }
+@@ -5240,15 +5267,17 @@ static void make_unique_but (talker_list * safe, talker_list * remote_talker)
+     {
+       loopa++;
+-      strcpy (dummy_abbr, remote_talker->abbr);
+-      length = strlen (dummy_abbr);
+-      dummy_abbr[MAX_TALKER_ABBR - 2] = 0;
++      strcpy (tmp_abbr, remote_talker->abbr);
++      length = strlen (tmp_abbr);
++      tmp_abbr[MAX_TALKER_ABBR - 2] = 0;
+       if (loopa > 9)
+-	dummy_abbr[MAX_TALKER_ABBR - 3] = 0;
++	tmp_abbr[MAX_TALKER_ABBR - 3] = 0;
+       if (loopa > 99)
+-	dummy_abbr[MAX_TALKER_ABBR - 4] = 0;
++	tmp_abbr[MAX_TALKER_ABBR - 4] = 0;
+       if (loopa > 999)
+-	dummy_abbr[MAX_TALKER_ABBR - 5] = 0;
++	tmp_abbr[MAX_TALKER_ABBR - 5] = 0;
+ 
+-      sprintf (dummy_abbr, "%s%d", dummy_abbr, loopa);
++      snprintf (build_abbr, sizeof (build_abbr), "%s%d", tmp_abbr, loopa);
++      strncpy (dummy_abbr, build_abbr, sizeof (dummy_abbr) - 1);
++      dummy_abbr[sizeof (dummy_abbr) - 1] = 0;
+       match = match_talker_abbr_absolute (dummy_abbr);
+     }
+diff --git a/intercom2.c b/intercom2.c
+index 1777f58..06f0d57 100644
+--- a/intercom2.c
++++ b/intercom2.c
+@@ -17,8 +17,10 @@
+ 
+ static void parse_in_user_ichan_say_command(talker_list * remote_talker, char *str)
+-{     
++{
+   char *name, *msg = 0, *ptr, *oldstack;
++  char tmp_name[MAX_NAME + 1];
++  char tmp_msg[MAX_PACKET + 1];
+   const char *method;
+-    
++
+   name = str;
+   if (name && *name)
+@@ -27,14 +29,14 @@ static void parse_in_user_ichan_say_command(talker_list * remote_talker, char *s
+     if (msg)
+       *msg++ = 0;
+-  }   
+-  if (!name || !*name || !msg || !*msg) 
++  }
++  if (!name || !*name || !msg || !*msg)
+   {
+-    log("intercom", "Invalid string in parse_in_user_ichan_say_command");
+-    return;  
++    icom_log("intercom", "Invalid string in parse_in_user_ichan_say_command");
++    return;
+   }
+   oldstack = stack;
+ 
+   ptr = (strchr(msg, 0)) - 1;
+-      
++
+   switch (*ptr)
+   {
+@@ -47,8 +49,12 @@ static void parse_in_user_ichan_say_command(talker_list * remote_talker, char *s
+     default:
+       method = "says";
+-      break;   
++      break;
+   }
+-    
+-  sprintf(oldstack, "%s@%s %s '%s'", name, remote_talker->abbr, method, msg);
++
++  strncpy(tmp_name, name, sizeof(tmp_name) - 1);
++  tmp_name[sizeof(tmp_name) - 1] = 0;
++  strncpy(tmp_msg, msg, sizeof(tmp_msg) - 1);
++  tmp_msg[sizeof(tmp_msg) - 1] = 0;
++  sprintf(oldstack, "%s@%s %s '%s'", tmp_name, remote_talker->abbr, method, tmp_msg);
+   stack = end_string(oldstack);
+     
+@@ -63,4 +69,6 @@ static void parse_in_user_ichan_emote_command(talker_list * remote_talker, char
+ {
+   char *name, *msg = 0, *oldstack;
++  char tmp_name[MAX_NAME + 1];
++  char tmp_msg[MAX_PACKET + 1];
+ 
+   name = str;
+@@ -73,13 +81,17 @@ static void parse_in_user_ichan_emote_command(talker_list * remote_talker, char
+   if (!name || !*name || !msg || !*msg)
+   {
+-    log("intercom", "Invalid string in parse_in_user_ichan_emote_command");
++    icom_log("intercom", "Invalid string in parse_in_user_ichan_emote_command");
+     return;
+   }
+   oldstack = stack;
+ 
+-  if (*msg == '\'')
+-    sprintf(oldstack, "%s@%s%s", name, remote_talker->abbr, msg);
++  strncpy(tmp_name, name, sizeof(tmp_name) - 1);
++  tmp_name[sizeof(tmp_name) - 1] = 0;
++  strncpy(tmp_msg, msg, sizeof(tmp_msg) - 1);
++  tmp_msg[sizeof(tmp_msg) - 1] = 0;
++  if (tmp_msg[0] == '\'')
++    sprintf(oldstack, "%s@%s%s", tmp_name, remote_talker->abbr, tmp_msg);
+   else
+-    sprintf(oldstack, "%s@%s %s", name, remote_talker->abbr, msg);
++    sprintf(oldstack, "%s@%s %s", tmp_name, remote_talker->abbr, tmp_msg);
+ 
+   stack = end_string(oldstack);
+@@ -95,4 +107,6 @@ static void parse_in_user_ichan_action_command(talker_list * remote_talker, char
+ {
+   char *name, *msg = 0, *oldstack;
++  char tmp_name[MAX_NAME + 1];
++  char tmp_msg[MAX_PACKET + 1];
+ 
+   name = str;
+@@ -105,7 +119,11 @@ static void parse_in_user_ichan_action_command(talker_list * remote_talker, char
+   if (!name || !*name || !msg || !*msg)
+   {
+-    log("intercom", "Invalid string in parse_in_user_ichan_action_command");
++    icom_log("intercom", "Invalid string in parse_in_user_ichan_action_command");
+     return;
+   }
++  strncpy(tmp_name, name, sizeof(tmp_name) - 1);
++  tmp_name[sizeof(tmp_name) - 1] = 0;
++  strncpy(tmp_msg, msg, sizeof(tmp_msg) - 1);
++  tmp_msg[sizeof(tmp_msg) - 1] = 0;
+   oldstack = stack;
+ 
+@@ -113,13 +131,13 @@ static void parse_in_user_ichan_action_command(talker_list * remote_talker, char
+      for them to stay consistent on every talker */
+ 
+-  if (!strcmp(msg, "join"))
+-    sprintf(stack, "++ %s@%s joins the channel ++", name, remote_talker->abbr);
+-  else if (!strcmp(msg, "leave"))
+-    sprintf(stack, "-- %s@%s leaves the channel --", name, remote_talker->abbr);
++  if (!strcmp(tmp_msg, "join"))
++    sprintf(stack, "++ %s@%s joins the channel ++", tmp_name, remote_talker->abbr);
++  else if (!strcmp(tmp_msg, "leave"))
++    sprintf(stack, "-- %s@%s leaves the channel --", tmp_name, remote_talker->abbr);
+   else
+   {
+-    sprintf(stack, "Illegal ichan action '%s' received from %s at '%s'", msg, name, remote_talker->name);
++    sprintf(stack, "Illegal ichan action '%s' received from %s at '%s'", tmp_msg, tmp_name, remote_talker->name);
+     stack = end_string(stack);
+-    log("intercom", oldstack);
++    icom_log("intercom", oldstack);
+     stack = oldstack;
+     return;
+@@ -158,5 +176,5 @@ static void return_ichan_who(talker_list * remote_talker, char *str)
+   if (!user_list || !*user_list || !*count_str || !job_str || !*job_str)
+   {
+-    log("intercom", "Bad string in return_ichan_who");
++    icom_log("intercom", "Bad string in return_ichan_who");
+     return;
+   }
+@@ -220,5 +238,5 @@ static void reply_ichan_list_global(char *str)
+   if (!job_str || !*job_str || !msg || !*msg)
+   {
+-    log("intercom", "Invalid message sent to reply_ichan_list_global");
++    icom_log("intercom", "Invalid message sent to reply_ichan_list_global");
+     return;
+   }
+diff --git a/items.c b/items.c
+index 9418c65..b48417e 100644
+--- a/items.c
++++ b/items.c
+@@ -963,5 +963,5 @@ void edcash(player * p, char *str)
+   if (tmpval > 100000)
+   {
+-    tell_player(p, " How much!!??!?!?\n");
++    tell_player(p, " How much!!?\?!?!?\n");
+     return;
+   }
+diff --git a/lists.c b/lists.c
+index 149c15d..471b98e 100644
+--- a/lists.c
++++ b/lists.c
+@@ -2630,5 +2630,5 @@ void blank_list(player * p, char *str)
+ void remove_from_others_list(player * p, char *str)
+ {
+-  char msg[50];
++  char msg[80];
+   int change;
+   list_ent *l;
+diff --git a/news.c b/news.c
+index 0de26fe..272f871 100644
+--- a/news.c
++++ b/news.c
+@@ -514,5 +514,5 @@ char *sender_str(player * p, news_header * nh)
+       sprintf(isat, "?%s?", nh->name);
+     else
+-      sprintf(isat, "(?????)");
++      sprintf(isat, "(?\?\?\?\?\?)");
+   }
+   else
+diff --git a/plists.c b/plists.c
+index d3710d9..c36c3c2 100644
+--- a/plists.c
++++ b/plists.c
+@@ -3973,10 +3973,10 @@ char *percentile(int top, int bot)
+ char *name_search(player * p, char *str)
+ {
+-  static char clc[MAX_NAME + 5];
++  static char clc[MAX_NAME + 8];
+ 
+   if (!strcasestr(p->lower_name, str))
+     return (char *) NULL;
+ 
+-  memset(clc, 0, MAX_NAME + 5);
++  memset(clc, 0, sizeof(clc));
+ 
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+@@ -3992,10 +3992,10 @@ char *name_search(player * p, char *str)
+ char *xref_search(player * p, char *str)
+ {
+-  static char clc[MAX_NAME + 5];
++  static char clc[MAX_NAME + 8];
+ 
+   if (strncmp(p->lower_name, str, strlen(str)))
+     return (char *) NULL;
+ 
+-  memset(clc, 0, MAX_NAME + 5);
++  memset(clc, 0, sizeof(clc));
+ 
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+@@ -4010,5 +4010,5 @@ char *xref_search(player * p, char *str)
+ char *email_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+   if (!strcasestr(p->email, str))
+@@ -4028,5 +4028,5 @@ char *email_search(player * p, char *str)
+ char *site_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+   if (!p->saved || !strcasestr(p->saved->last_host, str))
+@@ -4045,5 +4045,5 @@ char *site_search(player * p, char *str)
+ char *url_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+   if (!strcasestr(p->alt_email, str))
+@@ -4058,5 +4058,5 @@ char *url_search(player * p, char *str)
+ char *richest_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+   if (p->pennies < 10)
+@@ -4075,10 +4075,10 @@ char *richest_search(player * p, char *str)
+ char *resby_search(player * p, char *str)
+ {
+-  static char clc[MAX_NAME + 5];
++  static char clc[MAX_NAME + 8];
+ 
+   if (!p->ressied_by[0] || !strcasestr(p->ressied_by, str))
+     return (char *) NULL;
+ 
+-  memset(clc, 0, MAX_NAME + 5);
++  memset(clc, 0, sizeof(clc));
+   if (p->residency & (CODER | ADMIN | LOWER_ADMIN))
+     snprintf(clc, sizeof(clc), "^B%s^N, ", p->lower_name);
+@@ -4092,5 +4092,5 @@ char *resby_search(player * p, char *str)
+ char *staff_stats_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+   char *ptr;
+ 
+@@ -4110,5 +4110,5 @@ char *staff_stats_search(player * p, char *str)
+ char *trouble_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+   char *ptr;
+ 
+@@ -4139,5 +4139,5 @@ char *trouble_search(player * p, char *str)
+ char *git_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+ 
+@@ -4155,5 +4155,5 @@ char *git_search(player * p, char *str)
+ char *swarn_search(player * p, char *str)
+ {
+-  static char clc[160];
++  static char clc[512];
+ 
+ 
+diff --git a/room.c b/room.c
+index b1043ba..fd0ba31 100644
+--- a/room.c
++++ b/room.c
+@@ -186,5 +186,5 @@ room *create_room(player * p)
+   saved_player *sp;
+   int number, home = 1, unique = 1;
+-  char id[MAX_ID], buf[1024];
++  char id[MAX_ID + 8], buf[1024];
+   sp = p->saved;
+   if (!sp)
+diff --git a/xstring.c b/xstring.c
+index 46b8b80..942ca2f 100644
+--- a/xstring.c
++++ b/xstring.c
+@@ -182,9 +182,9 @@ char *replace(char *str, char *find, char *rep)
+   {
+     /* seed */
+-    strncpy(returnstr, single_replace(str, find, rep), 51100);
++    snprintf(returnstr, sizeof(returnstr), "%s", single_replace(str, find, rep));
+ 
+     /* recursion */
+     while (strstr(returnstr, find))
+-      strncpy(returnstr, single_replace(returnstr, find, rep), 51100);
++      snprintf(returnstr, sizeof(returnstr), "%s", single_replace(returnstr, find, rep));
+ 
+     return returnstr;

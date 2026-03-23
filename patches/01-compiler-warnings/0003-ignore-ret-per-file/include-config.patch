@@ -1,0 +1,13 @@
+diff --git a/include/config.h b/include/config.h
+index cd0a367..107bff0 100644
+--- a/include/config.h
++++ b/include/config.h
+@@ -41,4 +41,8 @@
+ #define FREE(x) free(x)
+ 
++/* Suppress warn_unused_result for calls where we intentionally ignore the
++   return value. (void) cast alone doesn't work with GCC's attribute. */
++#define IGNORE_RET(x) do { if (x) {} } while(0)
++
+ /* These defines shouldn't need to be modified - however if you do be
+    _very_ careful! */

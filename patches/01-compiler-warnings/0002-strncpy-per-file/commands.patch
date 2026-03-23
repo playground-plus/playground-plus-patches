@@ -1,0 +1,25 @@
+diff --git a/commands.c b/commands.c
+index 7a67aa5..d57881d 100644
+--- a/commands.c
++++ b/commands.c
+@@ -1582,5 +1582,5 @@ void newsetpw2(player * p, char *str)
+       p->residency &= ~NO_SYNC;
+     save_player(p);
+-    strncpy(p->saved->email, p->email, MAX_EMAIL - 3);
++    snprintf(p->saved->email, MAX_EMAIL, "%s", p->email);
+   }
+ }
+@@ -2031,8 +2031,13 @@ int set_players_email(player * p, char *str)
+   else
+     strncpy(olde, p->email, MAX_EMAIL - 1);
++    olde[MAX_EMAIL - 1] = '\0';
+ 
+   strncpy(p->email, str, MAX_EMAIL - 1);
++  p->email[MAX_EMAIL - 1] = '\0';
+   if (p->saved)
++  {
+     strncpy(p->saved->email, str, MAX_EMAIL - 1);
++    p->saved->email[MAX_EMAIL - 1] = '\0';
++  }
+ 
+   TELLPLAYER(p, " Your email address is set to : %s\n", p->email);

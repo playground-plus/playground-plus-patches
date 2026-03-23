@@ -1,0 +1,12 @@
+diff --git a/socials.c b/socials.c
+index 8bd8466..99fe469 100644
+--- a/socials.c
++++ b/socials.c
+@@ -1148,5 +1148,6 @@ void start_new_social(player * p, char *str)
+ 
+   strncpy(p->social->command, str, MAX_NAME - 1);
+-  strncpy(p->social->creator, p->name, MAX_NAME - 1);
++  p->social->command[MAX_NAME - 1] = '\0';
++  snprintf(p->social->creator, MAX_NAME, "%s", p->name);
+   p->social->flags = stype | stINC;
+ 

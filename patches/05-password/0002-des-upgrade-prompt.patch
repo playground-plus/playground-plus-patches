@@ -1,0 +1,51 @@
+diff --git a/commands.c b/commands.c
+index 8e3538f..b1019e7 100644
+--- a/commands.c
++++ b/commands.c
+@@ -879,8 +879,6 @@ void public_com(player * p, char *str)
+ char *do_crypt(char *entered, player * p)
+ {
+-  char key[9];
+-
+-  strncpy(key, entered, 8);
+-  return crypt(key, p->lower_name);
++  (void)p;
++  return update_password(entered);
+ }
+ 
+diff --git a/include/proto.h b/include/proto.h
+index b5f634e..7e7ae94 100644
+--- a/include/proto.h
++++ b/include/proto.h
+@@ -371,4 +371,6 @@ extern char *crypt(const char *,const char *);
+ #endif /* NEED_CRYPT_DECL */
+ 
++extern char *update_password(char *);
++
+ /* These are all used for pg_version */
+ extern void crashrec_version(void);
+diff --git a/plists.c b/plists.c
+index 71f39ae..92933d6 100644
+--- a/plists.c
++++ b/plists.c
+@@ -46,4 +46,5 @@ extern void stampLogin(char *);
+ void error_on_load(int), hcadmin_check_password(player *), convert_pg_to_pgplus(player *),
+   player_flags(player *), motd(player *, char *), got_password(player *, char *);
++extern void got_password1(player *, char *);
+ int bad_player_load = 0;
+ char player_loading[MAX_NAME + 2];
+@@ -2381,4 +2382,14 @@ void got_password(player * p, char *str)
+     return;
+   }
++  /* prompt to upgrade legacy DES password to SHA-512 */
++  if (p->password[0] && p->password[0] != '$')
++  {
++    tell_player(p, "\n Your password uses outdated encryption and should be updated.\n");
++    password_mode_on(p);
++    do_prompt(p, " Please enter a new password: ");
++    p->input_to_fn = got_password1;
++    return;
++  }
++
+   if (p->gender < 0)
+   {

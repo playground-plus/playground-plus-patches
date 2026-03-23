@@ -1,0 +1,12 @@
+diff --git a/editor.c b/editor.c
+index 85804aa..094e18a 100644
+--- a/editor.c
++++ b/editor.c
+@@ -661,5 +661,6 @@ editor_line	*insert_edit_line(char *line, ed_info *info, int before)
+      I do not care.  Someone might, and they might want to write a 
+      routine to re-parse everything, but that's their problem. */
+-  strncpy(new->text, line, 76);
++  strncpy(new->text, line, 75);
++  new->text[75] = '\0';
+   new->flags = 0;
+   

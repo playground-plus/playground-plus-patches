@@ -1,0 +1,14 @@
+diff --git a/room.c b/room.c
+index fd59cd8..e45970e 100644
+--- a/room.c
++++ b/room.c
+@@ -221,7 +221,9 @@ room *create_room(player * p)
+   sprintf(buf, get_rooms_msg("def_name"), p->name);
+   strncpy(r->name, buf, MAX_ROOM_NAME - 1);
++  r->name[MAX_ROOM_NAME - 1] = '\0';
+ 
+   sprintf(buf, get_rooms_msg("def_entermsg"), p->name);
+   strncpy(r->enter_msg, buf, MAX_ENTER_MSG - 1);
++  r->enter_msg[MAX_ENTER_MSG - 1] = '\0';
+ 
+   sprintf(stack, get_rooms_msg("def_desc"), p->name);

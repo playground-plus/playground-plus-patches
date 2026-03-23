@@ -1,0 +1,12 @@
+diff --git a/ident_client.c b/ident_client.c
+index df05cf1..8375e06 100644
+--- a/ident_client.c
++++ b/ident_client.c
+@@ -430,5 +430,6 @@ void ident_process_reply(int msg_size)
+ 			 *t = '\0';
+ #if !defined(LOTHLORIEN)
+-					strncpy(c->remote_user, reply, MAX_REMOTE_USER);
++					strncpy(c->remote_user, reply, MAX_REMOTE_USER - 1);
++				c->remote_user[MAX_REMOTE_USER - 1] = '\0';
+ #endif /* !LOTHLORIEN */
+ #if defined(DEBUG_IDENT)

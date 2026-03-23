@@ -1,0 +1,21 @@
+diff --git a/intercom.c b/intercom.c
+index 46fcc99..33d69bb 100644
+--- a/intercom.c
++++ b/intercom.c
+@@ -17,4 +17,5 @@
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <sys/wait.h>
+ 
+ 
+@@ -314,5 +315,9 @@ static void sigxfsz (int dummy)
+ static void sigchld (int dummy)
+ {
+-  fatal_error ("intercom", "Received SIGCHLD");
++  /* Reap zombie child processes. Do NOT call fatal_error here —
++     SIGCHLD fires on normal child exit, not just crashes. */
++  (void)dummy;
++  while (waitpid(-1, NULL, WNOHANG) > 0)
++    ;
+ }
+ static void sigusr1 (int dummy)

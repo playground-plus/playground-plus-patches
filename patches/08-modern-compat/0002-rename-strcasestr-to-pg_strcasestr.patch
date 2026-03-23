@@ -1,0 +1,140 @@
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-strcasestr/history.c /tmp/pgplus-patchwork/history.c
+--- a/history.c	2026-03-22 21:14:01.291466498 -0400
++++ b/history.c	2026-03-22 21:23:25.782083799 -0400
+@@ -7,7 +7,7 @@
+  * Modifications to original release:
+  *  Include paths
+  *  commented out su history stufs, to be used as an example in creating others
+- *  removed strcasestr func, as its found in xstring.c for pg+
++ *  removed pg_strcasestr func, as its found in xstring.c for pg+
+  *  changed malloc to MALLOC and free to FREE
+  *
+  * Notes:
+@@ -108,7 +108,7 @@
+       stack += sprintf(stack, "%s", h->hist[i]);
+   else
+     for (; i >= 0; i--)
+-      if (strcasestr(h->hist[i], needle))
++      if (pg_strcasestr(h->hist[i], needle))
+ 	stack += sprintf(stack, "%s", h->hist[i]);
+ 
+   return 0;
+@@ -173,7 +173,7 @@
+     tell_player(p,
+     " Format : suhist                to view the entire suhist, unabriged\n"
+        "          suhist #              to view the mot recent # of lines\n"
+-		"          suhist <str>          to view all lines strcasestr'ing <str>\n"
++		"          suhist <str>          to view all lines pg_strcasestr'ing <str>\n"
+ 		"          suhist ?              to view the format\n");
+     return;
+   }
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-strcasestr/include/proto.h /tmp/pgplus-patchwork/include/proto.h
+--- a/include/proto.h	2026-03-22 21:14:01.258465981 -0400
++++ b/include/proto.h	2026-03-22 21:23:25.781083784 -0400
+@@ -434,7 +434,7 @@
+ extern void          scan_news ( void );
+ 
+ /* xstring externs */
+-extern char      *strcasestr ( char *, char * );
++extern char      *pg_strcasestr ( char *, char * );
+ extern char      *strcaseline ( char *, char * );
+ extern char      *strline ( char *, char * );
+ extern char      *single_replace ( char *, char *, char * );
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-strcasestr/plists.c /tmp/pgplus-patchwork/plists.c
+--- a/plists.c	2026-03-22 21:14:01.317466905 -0400
++++ b/plists.c	2026-03-22 21:23:25.785083844 -0400
+@@ -4099,7 +4099,7 @@
+ {
+   static char clc[MAX_NAME + 8];
+ 
+-  if (!strcasestr(p->lower_name, str))
++  if (!pg_strcasestr(p->lower_name, str))
+     return (char *) NULL;
+ 
+   memset(clc, 0, sizeof(clc));
+@@ -4136,7 +4136,7 @@
+ {
+   static char clc[512];
+ 
+-  if (!strcasestr(p->email, str))
++  if (!pg_strcasestr(p->email, str))
+     return (char *) NULL;
+ 
+   memset(clc, 0, 160);
+@@ -4154,7 +4154,7 @@
+ {
+   static char clc[512];
+ 
+-  if (!p->saved || !strcasestr(p->saved->last_host, str))
++  if (!p->saved || !pg_strcasestr(p->saved->last_host, str))
+     return (char *) NULL;
+ 
+   memset(clc, 0, 160);
+@@ -4171,7 +4171,7 @@
+ {
+   static char clc[512];
+ 
+-  if (!strcasestr(p->alt_email, str))
++  if (!pg_strcasestr(p->alt_email, str))
+     return (char *) NULL;
+ 
+   memset(clc, 0, 160);
+@@ -4201,7 +4201,7 @@
+ {
+   static char clc[MAX_NAME + 8];
+ 
+-  if (!p->ressied_by[0] || !strcasestr(p->ressied_by, str))
++  if (!p->ressied_by[0] || !pg_strcasestr(p->ressied_by, str))
+     return (char *) NULL;
+ 
+   memset(clc, 0, sizeof(clc));
+@@ -4270,7 +4270,7 @@
+   if (!p->git_string[0])
+     return (char *) NULL;
+ 
+-  if (!strcasestr(p->git_string, str) && !strcasestr(p->git_by, str))
++  if (!pg_strcasestr(p->git_string, str) && !pg_strcasestr(p->git_by, str))
+     return (char *) NULL;
+ 
+   memset(clc, 0, 160);
+@@ -4286,8 +4286,8 @@
+   if (!p->swarn_message[0])
+     return (char *) NULL;
+ 
+-  if (!strcasestr(p->swarn_message, str) &&
+-      !strcasestr(p->swarn_sender, str))
++  if (!pg_strcasestr(p->swarn_message, str) &&
++      !pg_strcasestr(p->swarn_sender, str))
+     return (char *) NULL;
+ 
+   memset(clc, 0, 160);
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-strcasestr/xstring.c /tmp/pgplus-patchwork/xstring.c
+--- a/xstring.c	2026-03-22 21:14:01.342467296 -0400
++++ b/xstring.c	2026-03-22 21:23:25.779083754 -0400
+@@ -20,7 +20,7 @@
+ /*
+    like strstr, but case insenstive
+  */
+-char *strcasestr(char *haystack, char *needle)
++char *pg_strcasestr(char *haystack, char *needle)
+ {
+   char s[5], *nptr, *hptr;
+ 
+@@ -88,7 +88,7 @@
+   {
+     while (*lf && *lf != '\n' && i < 158)
+       ln[i++] = *lf++;
+-    if ((re = strcasestr(haystack, ln)))
++    if ((re = pg_strcasestr(haystack, ln)))
+       return re;
+     if (*lf == '\n')
+       lf++;
+@@ -208,7 +208,7 @@
+     return (char *) NULL;
+ 
+   ptr = haystacks;
+-  while ((ptr = strcasestr(ptr, needle)))
++  while ((ptr = pg_strcasestr(ptr, needle)))
+     if (ptr == haystacks || *(ptr - 1) == '\n')
+       return ptr;
+     else

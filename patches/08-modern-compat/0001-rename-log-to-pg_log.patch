@@ -1,0 +1,1732 @@
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/admin2.c /tmp/pgplus-patchwork/admin2.c
+--- a/admin2.c	2026-03-22 20:07:37.444279889 -0400
++++ b/admin2.c	2026-03-22 21:14:01.263466059 -0400
+@@ -926,7 +926,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad where listing, abort.\n");
+-      log("error", "Bad where list");
++      pg_log("error", "Bad where list");
+       stack = oldstack;
+       return;
+     }
+@@ -993,7 +993,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad where listing, abort.\n");
+-      log("error", "Bad where list");
++      pg_log("error", "Bad where list");
+       stack = oldstack;
+       return;
+     }
+@@ -1074,7 +1074,7 @@
+ 
+   sprintf(stack, "%s validated email for %s", p->name, p2->name);
+   stack = end_string(stack);
+-  log("validate_email", oldstack);
++  pg_log("validate_email", oldstack);
+   stack = oldstack;
+ 
+ }
+@@ -1123,7 +1123,7 @@
+   stack = oldstack;
+   sprintf(stack, "%s unlags %s.", p->name, p2->name);
+   stack = end_string(stack);
+-  log("lag", oldstack);
++  pg_log("lag", oldstack);
+   stack = oldstack;
+   save_player(&dummy);
+ }
+@@ -1223,9 +1223,9 @@
+       sprintf(oldstack, "%s lags %s for %d minutes", p->name,
+ 	      p2->name, new_size / 60);
+     stack = end_string(oldstack);
+-    log("lag", oldstack);
++    pg_log("lag", oldstack);
+     if (plag)
+-      log("forever", oldstack);
++      pg_log("forever", oldstack);
+     stack = oldstack;
+   }
+ }
+@@ -1528,7 +1528,7 @@
+   sprintf(stack, "%s changed the total login time of %s by %s hours.",
+ 	  p->name, p2->name, temp);
+   stack = end_string(stack);
+-  log("edtime", oldstack);
++  pg_log("edtime", oldstack);
+   save_player(p2);
+   stack = oldstack;
+   sprintf(stack, " -=*> %s changes the total login time of %s.\n", p->name,
+@@ -2269,7 +2269,7 @@
+   stack = oldstack;
+   sprintf(stack, "%s releases %s from jail.", p->name, p2->name);
+   stack = end_string(stack);
+-  log("jail", oldstack);
++  pg_log("jail", oldstack);
+   stack = oldstack;
+   if (p2 == &dummy)
+   {
+@@ -2562,7 +2562,7 @@
+     sprintf(stack, "%s changed %s's %s limit to %d - (logged out)",
+ 	    p->name, p2->name, str, new_size);
+   stack = end_string(stack);
+-  log("chlim", oldstack);
++  pg_log("chlim", oldstack);
+ 
+   TELLPLAYER(p, "%s's %s limit changed to %d", p2->name, str, new_size);
+   if (p2 == &dummy)
+@@ -2715,7 +2715,7 @@
+       stack = oldstack;
+       sprintf(stack, "%s blanked %s's %s.", p->name, p2->name, str);
+       stack = end_string(stack);
+-      log("blanks", oldstack);
++      pg_log("blanks", oldstack);
+       stack = oldstack;
+       sprintf(stack, " -=*> %s has blanked %s's %s.\n", p->name, p2->name, str);
+       stack = end_string(stack);
+@@ -2786,7 +2786,7 @@
+ 
+       sprintf(stack, "%s blanked %s's %s.", p->name, dummy.name, str);
+       stack = end_string(stack);
+-      log("blanks", oldstack);
++      pg_log("blanks", oldstack);
+       stack = oldstack;
+       sprintf(stack, " -=*> %s has blanked %s's %s (logged out)\n", p->name, dummy.name, str);
+       stack = end_string(stack);
+@@ -2944,7 +2944,7 @@
+   oldstack = stack;
+   sprintf(stack, "%s :- %s", p->name, str);
+   stack = end_string(stack);
+-  log("adnews", oldstack);
++  pg_log("adnews", oldstack);
+   stack = oldstack;
+ }
+ 
+@@ -3270,7 +3270,7 @@
+     p2->total_idle_time = 0;
+     sprintf(stack, "%s reset the idle time on %s.", p->name, p2->name);
+     stack = end_string(stack);
+-    log("edtime", oldstack);
++    pg_log("edtime", oldstack);
+     save_player(p2);
+     stack = oldstack;
+     sprintf(stack, " -=*> %s resets %s's idle time.\n", p->name,
+@@ -3294,7 +3294,7 @@
+     dummy.total_idle_time = 0;
+     sprintf(stack, "%s reset the idle time on %s.", p->name, dummy.name);
+     stack = end_string(stack);
+-    log("edtime", oldstack);
++    pg_log("edtime", oldstack);
+     dummy.location = (room *) - 1;
+     save_player(&dummy);
+     stack = oldstack;
+@@ -3561,7 +3561,7 @@
+   sprintf(stack, "%s changed the initial login date of %s by %s days.",
+ 	  p->name, p2->name, temp);
+   stack = end_string(stack);
+-  log("edtime", oldstack);
++  pg_log("edtime", oldstack);
+   save_player(p2);
+   stack = oldstack;
+   sprintf(stack, " -=*> %s changes the initial login date of %s.\n", p->name,
+@@ -3626,7 +3626,7 @@
+   sprintf(stack, "%s changed the idle time of %s by %s hours.",
+ 	  p->name, p2->name, temp);
+   stack = end_string(stack);
+-  log("edtime", oldstack);
++  pg_log("edtime", oldstack);
+   save_player(p2);
+   stack = oldstack;
+   sprintf(stack, " -=*> %s changes the truespod login time of %s.\n", p->name,
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/admin.c /tmp/pgplus-patchwork/admin.c
+--- a/admin.c	2026-03-22 20:07:37.417279479 -0400
++++ b/admin.c	2026-03-22 21:14:01.265466090 -0400
+@@ -1828,7 +1828,7 @@
+   if (strlen(str) > MAX_NAME - 2)
+   {
+     tell_player(p, " Too long a string to banish damn you!\n");
+-    log("banish", " ... but failed cause its tooo long");
++    pg_log("banish", " ... but failed cause its tooo long");
+     return;
+   }
+ 
+@@ -1841,7 +1841,7 @@
+     {
+       tell_player(p, " Egads no!\n");
+       SW_BUT(p, " -=*> %s needs to be took out n spanked ...\n", p->name);
+-      log("banish", " ... but failed cause you cant banish yerself");
++      pg_log("banish", " ... but failed cause you cant banish yerself");
+       return;
+     }
+     if (!check_privs(p->residency, p2->residency))
+@@ -1894,7 +1894,7 @@
+ 	if (!isalpha(*i++))
+ 	{
+ 	  tell_player(p, " Banished names must only contain letters and must not be too large.\n");
+-	  log("banish", " ... but failed cause its got non alphas");
++	  pg_log("banish", " ... but failed cause its got non alphas");
+ 	  return;
+ 	}
+       }
+@@ -2028,7 +2028,7 @@
+     sprintf(cpy, "%s creates %s.", p->name, tmp_name);
+   }
+   stack = end_string(cpy);
+-  log("make", cpy);
++  pg_log("make", cpy);
+   tell_player(p, " Player created.\n");
+   stack = oldstack;
+   return;
+@@ -2203,7 +2203,7 @@
+     scan = scan->hash_next;
+   }
+   if (!scan)
+-    log("error", "Bad hash list (rename)");
++    pg_log("error", "Bad hash list (rename)");
+   else if (!previous)
+     hashlist[oldp->hash_top] = oldp->hash_next;
+   else
+@@ -2380,7 +2380,7 @@
+ 	sprintf(stack, "%s changed %s's email address (logged in)",
+ 		p->name, p2->name);
+       stack = end_string(stack);
+-      log("blanks", oldstack);
++      pg_log("blanks", oldstack);
+       stack = oldstack;
+       return;
+     }
+@@ -2441,7 +2441,7 @@
+ 	sprintf(stack, "%s changed %s's email address (logged out)",
+ 		p->name, dummy.name);
+       stack = end_string(stack);
+-      log("blanks", oldstack);
++      pg_log("blanks", oldstack);
+       stack = oldstack;
+ 
+       /* save char LAST thing so maybe we won't blancmange the files */
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/aliases.c /tmp/pgplus-patchwork/aliases.c
+--- a/aliases.c	2026-03-22 20:04:34.154460474 -0400
++++ b/aliases.c	2026-03-22 21:14:01.266466106 -0400
+@@ -43,7 +43,7 @@
+     }
+     else
+       scan = scan->next;
+-  log("error", "Tried to delete alias that wasn't there.");
++  pg_log("error", "Tried to delete alias that wasn't there.");
+ }
+ 
+ 
+@@ -64,7 +64,7 @@
+     next = l->next;
+     if (!l->cmd[0])
+     {
+-      log("error", "Bad alias entry on compress .. auto deleted.");
++      pg_log("error", "Bad alias entry on compress .. auto deleted.");
+       delete_entry_alias(sp, l);
+     }
+     else
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/angel.c /tmp/pgplus-patchwork/angel.c
+--- a/angel.c	2026-03-22 20:07:37.426279615 -0400
++++ b/angel.c	2026-03-22 21:14:01.268466137 -0400
+@@ -92,7 +92,7 @@
+ 
+ /* log errors and things to file */
+ 
+-void log(char *filename, char *string)
++void pg_log(char *filename, char *string)
+ {
+   int fd, length;
+ 
+@@ -122,7 +122,7 @@
+ 
+ void error(char *str)
+ {
+-  log("angel", str);
++  pg_log("angel", str);
+   exit(-1);
+ }
+ 
+@@ -179,7 +179,7 @@
+ 
+ void sigchld(int c)
+ {
+-  log("angel", "Received SIGCHLD");
++  pg_log("angel", "Received SIGCHLD");
+   return;
+ }
+ 
+@@ -312,7 +312,7 @@
+     t = time(0);
+     if (crashes >= 4 && time_out >= t)
+     {
+-      log("error", "Crashing lots!! - Giving up.");
++      pg_log("error", "Crashing lots!! - Giving up.");
+       exit(-1);
+     }
+     else if (time_out < t)
+@@ -322,7 +322,7 @@
+     }
+     crashes++;
+     printf("\n\n");		/* Silly formatting reason :o) */
+-    log("angel", "Playground+ guardian angel bootloader v1.7 (19.07.99)");
++    pg_log("angel", "Playground+ guardian angel bootloader v1.7 (19.07.99)");
+     dieing = 0;
+     fh = fork();
+     switch (fh)
+@@ -358,7 +358,7 @@
+ 	if (select(FD_SETSIZE, &fds, 0, 0, &timeout) <= 0)
+ 	{
+ 	  kill(fh, SIGKILL);
+-	  log("angel", "Killed server before connect");
++	  pg_log("angel", "Killed server before connect");
+ 	  waitpid(fh, &status, 0);
+ 	}
+ 	else
+@@ -382,12 +382,12 @@
+ 		if (dieing)
+ 		{
+ 		  kill(fh, SIGKILL);
+-		  log("angel", "Server KILLED");
++		  pg_log("angel", "Server KILLED");
+ 		}
+ 		else
+ 		{
+ 		  kill(fh, SIGTERM);
+-		  log("angel", "Server TERMINATED");
++		  pg_log("angel", "Server TERMINATED");
+ 		  dieing = 1;
+ 		}
+ 	      }
+@@ -399,7 +399,7 @@
+ 	      if (!length)
+ 	      {
+ 		kill(fh, SIGKILL);
+-		log("angel", "Server disconnected");
++		pg_log("angel", "Server disconnected");
+ 		dieing = 1;
+ 	      }
+ 	      else
+@@ -417,7 +417,7 @@
+ 	switch ((status & 255))
+ 	{
+ 	  case 0:
+-	    log("angel", "Server exited safely");
++	    pg_log("angel", "Server exited safely");
+ 	    break;
+ 	  case 127:
+ 	    sprintf(stack, "Server stopped due to signal %d.",
+@@ -425,7 +425,7 @@
+ 	    while (*stack)
+ 	      stack++;
+ 	    stack++;
+-	    log("angel", stack_start);
++	    pg_log("angel", stack_start);
+ 	    stack = stack_start;
+ 	    break;
+ 	  default:
+@@ -434,10 +434,10 @@
+ 	    while (*stack)
+ 	      stack++;
+ 	    stack++;
+-	    log("angel", stack_start);
++	    pg_log("angel", stack_start);
+ 	    stack = stack_start;
+ 	    if (status & 128)
+-	      log("angel", "Core dump produced - oops!?");
++	      pg_log("angel", "Core dump produced - oops!?");
+ 	    break;
+ 	}
+ 	break;
+@@ -461,7 +461,7 @@
+   {
+     sprintf(oldstack, "Angel can't find file:%s", filename);
+     stack = end_string(oldstack);
+-    log("error", oldstack);
++    pg_log("error", oldstack);
+     f.where = (char *) MALLOC(1);
+     *(char *) f.where = 0;
+     f.length = 0;
+@@ -478,7 +478,7 @@
+   {
+     sprintf(oldstack, "Angel error reading file:%s", filename);
+     stack = end_string(oldstack);
+-    log("error", oldstack);
++    pg_log("error", oldstack);
+     f.where = (char *) MALLOC(1);
+     *(char *) f.where = 0;
+     f.length = 0;
+@@ -499,13 +499,13 @@
+   memset(smbuf, 0, 1024);
+   if (!config_msg.where || !*config_msg.where)
+   {
+-    log("error", "Angel : Softmsg file for config_msg aint loaded!");
++    pg_log("error", "Angel : Softmsg file for config_msg aint loaded!");
+     return "error";
+   }
+   got = lineval(config_msg.where, type);
+   if (!got || !*got)
+   {
+-    log("error", "Angel : Softmsg in config_msg isnt there!");
++    pg_log("error", "Angel : Softmsg in config_msg isnt there!");
+     return "error";
+   }
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/commands.c /tmp/pgplus-patchwork/commands.c
+--- a/commands.c	2026-03-22 20:07:37.480280436 -0400
++++ b/commands.c	2026-03-22 21:14:01.274466231 -0400
+@@ -432,7 +432,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad idle listing, abort.\n");
+-      log("error", "Bad idle list");
++      pg_log("error", "Bad idle list");
+       stack = oldstack;
+       return;
+     }
+@@ -827,7 +827,7 @@
+ 
+   if (p->residency == NON_RESIDENT)
+   {
+-    log("error", "Tried to save a non-resi, (chris)");
++    pg_log("error", "Tried to save a non-resi, (chris)");
+     return;
+   }
+   save_player(p);
+@@ -1325,7 +1325,7 @@
+ 	break;
+       default:
+ 	tell_player(p, " Erk, got a bug here...\n");
+-	log("error", "Error in set_favorite");
++	pg_log("error", "Error in set_favorite");
+ 	return;
+     }
+     tell_player(p, " OK, blanked.\n");
+@@ -1404,7 +1404,7 @@
+       sprintf(stack, " You set your favorite %.12s to: %s\n", firster, nexter);
+       break;
+     default:
+-      log("error", "Error in setting a favorite...");
++      pg_log("error", "Error in setting a favorite...");
+       return;
+   }
+ 
+@@ -1727,7 +1727,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad who listing, abort.\n");
+-      log("error", "Bad who list!!");
++      pg_log("error", "Bad who list!!");
+       stack = oldstack;
+       return;
+     }
+@@ -2055,7 +2055,7 @@
+   {
+     if (stat("files/email_welcome.msg", &sbuf) < 0)
+     {
+-      log("error", "Need a files/email_welcome.msg !!!");
++      pg_log("error", "Need a files/email_welcome.msg !!!");
+       return 0;
+     }
+ /*
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/comm_stats.c /tmp/pgplus-patchwork/comm_stats.c
+--- a/comm_stats.c	2026-03-22 20:07:37.407279326 -0400
++++ b/comm_stats.c	2026-03-22 21:14:01.275466247 -0400
+@@ -79,7 +79,7 @@
+   that = (comentry *) MALLOC(sizeof(comentry));
+   if (!that)
+   {
+-    log("error", "malloc fails in commandUsed()");
++    pg_log("error", "malloc fails in commandUsed()");
+     return;
+   }
+   memset(that, 0, sizeof(comentry));
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/dynamic.c /tmp/pgplus-patchwork/dynamic.c
+--- a/dynamic.c	2026-03-22 20:04:34.158460536 -0400
++++ b/dynamic.c	2026-03-22 21:14:01.280466325 -0400
+@@ -84,7 +84,7 @@
+   {
+     sprintf(oldstack, "Loading dynamic file '%s'", fil);
+     stack = end_string(oldstack);
+-    log("sync", oldstack);
++    pg_log("sync", oldstack);
+     stack = oldstack;
+   }
+   df = (dfile *) MALLOC(sizeof(dfile));
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/editor.c /tmp/pgplus-patchwork/editor.c
+--- a/editor.c	2026-03-22 20:07:37.427279630 -0400
++++ b/editor.c	2026-03-22 21:14:01.283466372 -0400
+@@ -621,7 +621,7 @@
+   editor_line *scan;
+   
+   if(!info) {
+-    log("new_editor", "Severe fuckwittedness in ewe_reindex_lines");
++    pg_log("new_editor", "Severe fuckwittedness in ewe_reindex_lines");
+     return;
+   }
+   
+@@ -654,7 +654,7 @@
+      create a structure... */
+   new = (editor_line *) MALLOC(sizeof(editor_line));
+   if(!new) {
+-    log("new_edit", "Failed to malloc for line");
++    pg_log("new_edit", "Failed to malloc for line");
+     return 0;
+   }
+   /* copy text into new structure.  Yes this might truncate things.  No
+@@ -1146,7 +1146,7 @@
+ {
+    if (!p->edit_info)
+    {
+-      log("error", "Editor called with no edit_info");
++      pg_log("error", "Editor called with no edit_info");
+       return;
+    }
+    if (*str == '/')
+@@ -1539,7 +1539,7 @@
+      }
+    
+    /* if this happens, something is really quite fucked! */
+-   log("new_editor", "meep!  go function failed to locate a line");
++   pg_log("new_editor", "meep!  go function failed to locate a line");
+    tell_player(p, "EWe: Severe error.  Try .quit!\n");
+ }
+ 
+@@ -1996,7 +1996,7 @@
+   
+   for(mprev = 0, scan = e->first_line; scan && !(scan->flags & edlineMARKED1); mprev = scan, scan = scan->next);
+   if(!scan) {
+-    log("new_editor", "ewe_move_marked broken 1");
++    pg_log("new_editor", "ewe_move_marked broken 1");
+     return;
+   }
+   mstart = scan;
+@@ -2013,7 +2013,7 @@
+     else if(mprev)
+       e->current_line = mprev;
+     else {
+-      log("new_editor", "ewe_move_marked broken 2");
++      pg_log("new_editor", "ewe_move_marked broken 2");
+       return;
+     }
+   }
+@@ -2138,7 +2138,7 @@
+      so that it lives somewhere more sensible if lines are to be left over */
+   for(prev=0, scan = p->edit_info->first_line; scan && !(scan->flags & edlineMARKED1); prev=scan, scan = scan->next);
+   if(!scan) {
+-    log("new_editor", "fucked in replace 1");
++    pg_log("new_editor", "fucked in replace 1");
+     tell_player(p, "EWe: Serious error in replace, please report to admin.\n");
+     return;
+   }
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/gag.c /tmp/pgplus-patchwork/gag.c
+--- a/gag.c	2026-03-22 20:04:34.160460567 -0400
++++ b/gag.c	2026-03-22 21:14:01.286466419 -0400
+@@ -74,7 +74,7 @@
+   g = (gag_entry *) MALLOC(sizeof(gag_entry));
+   if (!g)
+   {
+-    log("error", "Failed to malloc in add_gag...ouch!");
++    pg_log("error", "Failed to malloc in add_gag...ouch!");
+     tell_player(p, " Ergs!  A lowlevel memory error occured, try again.\n");
+     return;
+   }
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/glue.c /tmp/pgplus-patchwork/glue.c
+--- a/glue.c	2026-03-22 20:07:37.444279889 -0400
++++ b/glue.c	2026-03-22 21:14:01.290466482 -0400
+@@ -929,7 +929,7 @@
+ }
+ 
+ 
+-void log(char *filename, char *string)
++void pg_log(char *filename, char *string)
+ {
+   int fd;
+   int length;
+@@ -1052,7 +1052,7 @@
+   if (sys_flags & PANIC)
+   {
+     stack = stack_start;
+-    log("error", "Immediate PANIC shutdown.");
++    pg_log("error", "Immediate PANIC shutdown.");
+     exit(-1);
+   }
+   sys_flags |= PANIC;
+@@ -1062,60 +1062,60 @@
+   if (sys_flags & UPDATE)
+     sys_flags &= ~NO_PRINT_LOG;
+ 
+-  log("error", error_msg);
+-  log("boot", "Abnormal exit from error handler");
++  pg_log("error", error_msg);
++  pg_log("boot", "Abnormal exit from error handler");
+ 
+   /* dump possible useful info */
+ 
+-  log("dump", "------------ Starting dump");
++  pg_log("dump", "------------ Starting dump");
+ 
+   sprintf(stack_start, "Errno set to %d, %s", errno, sys_errlist[errno]);
+   stack = end_string(stack_start);
+-  log("dump", stack_start);
++  pg_log("dump", stack_start);
+ 
+   if (current_player)
+   {
+-    log("dump", current_player->name);
++    pg_log("dump", current_player->name);
+     if (current_player->location)
+     {
+       sprintf(stack_start, "player %s.%s",
+ 	      current_player->location->owner->lower_name,
+ 	      current_player->location->id);
+       stack = end_string(stack_start);
+-      log("dump", stack_start);
++      pg_log("dump", stack_start);
+     }
+     else
+-      log("dump", "No room of current player");
++      pg_log("dump", "No room of current player");
+ 
+     sprintf(stack_start, "flags %d sys %d tag %d cus %d mis %d res %d",
+ 	    current_player->flags, current_player->system_flags,
+ 	    current_player->tag_flags, current_player->custom_flags,
+ 	    current_player->misc_flags, current_player->residency);
+     stack = end_string(stack_start);
+-    log("dump", stack_start);
+-    log("dump", current_player->ibuffer);
++    pg_log("dump", stack_start);
++    pg_log("dump", current_player->ibuffer);
+   }
+   else
+-    log("dump", "No current player !");
++    pg_log("dump", "No current player !");
+   if (current_room)
+   {
+     sprintf(stack_start, "current %s.%s", current_room->owner->lower_name,
+ 	    current_room->id);
+     stack = end_string(stack_start);
+-    log("dump", stack_start);
++    pg_log("dump", stack_start);
+   }
+   else
+-    log("dump", "No current room");
++    pg_log("dump", "No current room");
+ 
+   sprintf(stack_start, "global flags %d, players %d", sys_flags, current_players);
+   stack = end_string(stack_start);
+-  log("dump", stack_start);
++  pg_log("dump", stack_start);
+ 
+   sprintf(stack_start, "action %s", action);
+   stack = end_string(stack_start);
+-  log("dump", stack_start);
++  pg_log("dump", stack_start);
+ 
+-  log("dump", "---------- End of dump info");
++  pg_log("dump", "---------- End of dump info");
+ 
+ #ifndef SEAMLESS_REBOOT
+   raw_wall("\n\n"
+@@ -1169,7 +1169,7 @@
+     sprintf(oldstack, "Can't find file:%s", filename);
+     stack = end_string(oldstack);
+     if (verbose)
+-      log("error", oldstack);
++      pg_log("error", oldstack);
+     f.where = (char *) MALLOC(1);
+     *(char *) f.where = 0;
+     f.length = 0;
+@@ -1195,7 +1195,7 @@
+   {
+     sprintf(oldstack, "Error reading file:%s", filename);
+     stack = end_string(oldstack);
+-    log("error", oldstack);
++    pg_log("error", oldstack);
+     f.where = (char *) MALLOC(1);
+     *(char *) f.where = 0;
+     f.length = 0;
+@@ -1207,7 +1207,7 @@
+   {
+     sprintf(oldstack, "Loaded file:%s", filename);
+     stack = end_string(oldstack);
+-    log("boot", oldstack);
++    pg_log("boot", oldstack);
+     stack = oldstack;
+   }
+   stack = oldstack;
+@@ -1257,7 +1257,7 @@
+ }
+ void sighup(int c)
+ {
+-  log("boot", "SIGHUP caught ... being snobbish towards it tho...");
++  pg_log("boot", "SIGHUP caught ... being snobbish towards it tho...");
+ 
+ #if !defined(hpux) && !defined(linux)
+   signal(SIGHUP, sighup);
+@@ -1352,14 +1352,14 @@
+   if (setitimer(ITIMER_REAL, &new, &old) < 0)
+     handle_error("Can't set timer.");
+   if (sys_flags & VERBOSE || sys_flags & PANIC)
+-    log("boot", "Timer Stopped");
++    pg_log("boot", "Timer Stopped");
+ 
+   if (sys_flags & VERBOSE || sys_flags & PANIC)
+-    log("boot", "Saving all players.");
++    pg_log("boot", "Saving all players.");
+   for (scan = flatlist_start; scan; scan = scan->flat_next)
+     save_player(scan);
+   if (sys_flags & VERBOSE || sys_flags & PANIC)
+-    log("boot", "Syncing to disk.");
++    pg_log("boot", "Syncing to disk.");
+   sync_all();
+ 
+   old_current = current_player;
+@@ -1388,7 +1388,7 @@
+   if (!(sys_flags & PANIC))
+   {
+     unlink("junk/PID");
+-    log("boot", "Program exited normally.");
++    pg_log("boot", "Program exited normally.");
+     exit(0);
+   }
+ }
+@@ -1410,7 +1410,7 @@
+ 
+   sprintf(stack, "Starting to boot up %s ...", get_config_msg("talker_name"));
+   stack = end_string(stack);
+-  log("boot", oldstack);
++  pg_log("boot", oldstack);
+   stack = oldstack;
+ 
+   up_date = time(0);
+@@ -1434,7 +1434,7 @@
+     sprintf(oldstack, "Got %d file descriptors, Allocated %d for players",
+ 	    (int) rlp.rlim_cur, max_players);
+     stack = end_string(oldstack);
+-    log("boot", oldstack);
++    pg_log("boot", oldstack);
+     stack = oldstack;
+   }
+ #else
+@@ -1444,7 +1444,7 @@
+   {
+     sprintf(oldstack, "Set max players to %d.", max_players);
+     stack = end_string(oldstack);
+-    log("boot", oldstack);
++    pg_log("boot", oldstack);
+     stack = oldstack;
+   }
+ #endif /* ULTRIX */
+@@ -1519,7 +1519,7 @@
+     if (setitimer(ITIMER_REAL, &new, &old) < 0)
+       handle_error("Can't set timer.");
+     if (sys_flags & VERBOSE)
+-      log("boot", "Timer started.");
++      pg_log("boot", "Timer started.");
+   }
+ #if defined(hpux) | defined(linux)
+   sa.sa_handler = sigpipe;
+@@ -1678,32 +1678,32 @@
+     {
+       if (!strcasecmp("spods", argv[2]))
+       {
+-	log("boot", "Program booted to update spodlists.");
++	pg_log("boot", "Program booted to update spodlists.");
+ 	sys_flags |= SHUTDOWN | UPDATE_SPODLIST;
+       }
+       else if (!strcasecmp("url", argv[2]))
+       {
+-	log("boot", "Program booted for URL update.");
++	pg_log("boot", "Program booted for URL update.");
+ 	sys_flags |= SHUTDOWN | UPDATE_URLS;
+       }
+       else if (!strcasecmp("data", argv[2]))
+       {
+-	log("boot", "Program booted for data output.");
++	pg_log("boot", "Program booted for data output.");
+ 	sys_flags |= SHUTDOWN | UPDATE_INT_DATA;
+       }
+       else if (!strcasecmp("rooms", argv[2]))
+       {
+-	log("boot", "Program booted for file rooms update.");
++	pg_log("boot", "Program booted for file rooms update.");
+ 	sys_flags |= SHUTDOWN | UPDATEROOMS;
+       }
+       else if (!strcasecmp("flags", argv[2]))
+       {
+-	log("boot", "Program booted for flags update");
++	pg_log("boot", "Program booted for flags update");
+ 	sys_flags |= SHUTDOWN | UPDATEFLAGS;
+       }
+       else
+       {
+-	log("boot", "Program booted for file players update.");
++	pg_log("boot", "Program booted for file players update.");
+ 	sys_flags |= SHUTDOWN | UPDATE;
+       }
+     }
+@@ -1716,7 +1716,7 @@
+ 
+   if (port < 1024 || port > 32000)
+   {
+-    log("boot", "Check your port configuration, setting to default 7777");
++    pg_log("boot", "Check your port configuration, setting to default 7777");
+     port = 7777;
+   }
+   active_port = port;
+@@ -1745,7 +1745,7 @@
+ 
+   sys_flags |= NO_PRINT_LOG;
+ 
+-  log("boot", "Ready and listening for connections");	/* Another formatting line ... -grin- */
++  pg_log("boot", "Ready and listening for connections");	/* Another formatting line ... -grin- */
+ 
+   /* print a warning if running in debugging mode */
+ 
+@@ -1778,7 +1778,7 @@
+       sprintf(stack_start, "Lost stack reclaimed %d bytes\n",
+ 	      (int) stack - (int) stack_start);
+       stack = end_string(stack_start);
+-      log("stack", stack_start);
++      pg_log("stack", stack_start);
+       stack = stack_start;
+     }
+     action = "scan sockets";
+@@ -1823,7 +1823,7 @@
+   {
+     oldstack = stack;
+     sprintf(stack, "Unable to save %s\n", filename);
+-    log("error", stack);
++    pg_log("error", stack);
+     stack = oldstack;
+   }
+   fclose(fp);
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/history.c /tmp/pgplus-patchwork/history.c
+--- a/history.c	2026-03-22 20:04:34.161460583 -0400
++++ b/history.c	2026-03-22 21:14:01.291466498 -0400
+@@ -38,7 +38,7 @@
+   nh = (history *) MALLOC(sizeof(history));
+   if (!nh)
+   {
+-    log("error", "Failed to malloc history.");
++    pg_log("error", "Failed to malloc history.");
+     return (history *) NULL;
+   }
+ 
+@@ -48,7 +48,7 @@
+   if (!nh->hist)
+   {
+     FREE(nh);
+-    log("error", "Failed to malloc history.");
++    pg_log("error", "Failed to malloc history.");
+     return (history *) NULL;
+   }
+   memset(nh->hist, 0, max * sizeof(char *));
+@@ -83,7 +83,7 @@
+ 
+   if (!h->hist[0])		/* make sure we got it */
+   {
+-    log("error", "Failed to malloc history");
++    pg_log("error", "Failed to malloc history");
+     return;
+   }
+   /* clean it and put it in */
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/ident_client.c /tmp/pgplus-patchwork/ident_client.c
+--- a/ident_client.c	2026-03-22 20:07:37.418279494 -0400
++++ b/ident_client.c	2026-03-22 21:14:01.293466529 -0400
+@@ -91,7 +91,7 @@
+ 
+ /* Extern functions */
+ 
+-extern void log(char *, char *);
++extern void pg_log(char *, char *);
+ 
+ /* Extern variables */
+ 
+@@ -142,15 +142,15 @@
+ 		switch (errno)
+ 		{
+ 			case EMFILE:
+-				log("boot", "init_ident_server: Too many fd's in use by"
++				pg_log("boot", "init_ident_server: Too many fd's in use by"
+ 		 		" process");
+ 				exit(1);
+ 			case ENFILE:
+-				log("boot", "init_ident_server: Too many fd's in use in"
++				pg_log("boot", "init_ident_server: Too many fd's in use in"
+ 		 		" system");
+ 				exit(1);
+ 			case EFAULT:
+-				log("boot", "init_ident_server: ident_toclient_fds invalid!");
++				pg_log("boot", "init_ident_server: ident_toclient_fds invalid!");
+ 				exit(1);
+ 		}
+ 	}
+@@ -159,15 +159,15 @@
+ 		switch (errno)
+ 		{
+ 			case EMFILE:
+-				log("boot", "init_ident_server: Too many fd's in use by"
++				pg_log("boot", "init_ident_server: Too many fd's in use by"
+ 		 		" process");
+ 				exit(1);
+ 			case ENFILE:
+-				log("boot", "init_ident_server: Too many fd's in use in"
++				pg_log("boot", "init_ident_server: Too many fd's in use in"
+ 		 		" system");
+ 				exit(1);
+ 			case EFAULT:
+-				log("boot", "init_ident_server: ident_toserver_fds invalid!");
++				pg_log("boot", "init_ident_server: ident_toserver_fds invalid!");
+ 				exit(1);
+ 		}
+ 	}
+@@ -176,7 +176,7 @@
+ 	switch (ret)
+ 	{
+ 		case -1: /* Error */
+-			log("boot", "init_ident_server couldn't fork!");
++			pg_log("boot", "init_ident_server couldn't fork!");
+ 			exit(1);
+ 		case 0:   /* Child */
+ 			close(IDENT_CLIENT_READ);
+@@ -188,7 +188,7 @@
+ 			IGNORE_RET(dup(IDENT_SERVER_WRITE));
+ 			close(IDENT_SERVER_WRITE);
+ 			execlp("bin/ident_server", namebuffer, 0);
+-			log("boot", "init_ident_server failed to exec ident_server");
++			pg_log("boot", "init_ident_server failed to exec ident_server");
+ 			exit(1);
+ 		default: /* Parent */
+ 			ident_server_pid = ret;
+@@ -198,11 +198,11 @@
+ #if defined(FIONBIO)
+ 	 if (ioctl(IDENT_CLIENT_READ, FIONBIO, &dummy) < 0)
+ 	 {
+-		log("error", "Ack! Can't set non-blocking to ident read.");
++		pg_log("error", "Ack! Can't set non-blocking to ident read.");
+ 	 }
+ 	 if (ioctl(IDENT_CLIENT_WRITE, FIONBIO, &dummy) < 0)
+ 	 {
+-		log("error", "Ack! Can't set non-blocking to ident write.");
++		pg_log("error", "Ack! Can't set non-blocking to ident write.");
+ 	 }
+ #endif /* FIONBIO */
+ 	}
+@@ -217,7 +217,7 @@
+ 		{
+ 			continue;
+ 		}
+-		log("boot", "init_ident_server: Timed out waiting for server"
++		pg_log("boot", "init_ident_server: Timed out waiting for server"
+ 				  " connect");
+ 		kill_ident_server();
+ 		return 0;
+@@ -234,11 +234,11 @@
+ 	if (strcmp(ident_buf_input, IDENT_SERVER_CONNECT_MSG))
+ 	{
+ 		fprintf(stderr, "From Ident: '%s'\n", ident_buf_input);
+-		log("boot", "init_ident_server: Bad connect from server, killing");
++		pg_log("boot", "init_ident_server: Bad connect from server, killing");
+ 		kill_ident_server();
+ 		return 0;
+ 	}
+-	log("boot", "Ident Server Up and Running");
++	pg_log("boot", "Ident Server Up and Running");
+ 
+ 	setup_itimer();
+ 	return 1;
+@@ -295,7 +295,7 @@
+ 	p->ident_id = ident_id++;
+ 	if (bwritten < (s - ident_buf_output))
+ 	{
+-		log("ident", "Client failed to write request, killing and restarting"
++		pg_log("ident", "Client failed to write request, killing and restarting"
+ 					" Server");
+ 		kill_ident_server();
+ 		/* FIXME: Maybe test for presence of PID file? */
+@@ -305,7 +305,7 @@
+ 							  (s - ident_buf_output));
+ 		if (bwritten < (s - ident_buf_output))
+ 		{
+-			log("ident", "Restart failed");
++			pg_log("ident", "Restart failed");
+ 		}
+ 	} else
+ 	{
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/include/proto.h /tmp/pgplus-patchwork/include/proto.h
+--- a/include/proto.h	2026-03-22 20:07:37.480280436 -0400
++++ b/include/proto.h	2026-03-22 21:14:01.258465981 -0400
+@@ -232,7 +232,7 @@
+ extern void init_messages(void);
+ extern void initchannels(void);
+ extern void input_for_one(player *);
+-extern void log(char *, char *);
++extern void          pg_log(char *, char *);
+ extern void look(player *, char *);
+ extern void lower_case(char *);
+ extern void lscripto (char *, char *, int);
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/items.c /tmp/pgplus-patchwork/items.c
+--- a/items.c	2026-03-22 20:07:37.429279661 -0400
++++ b/items.c	2026-03-22 21:14:01.303466686 -0400
+@@ -51,7 +51,7 @@
+     }
+     else
+       scan = scan->next;
+-  log("error", "Tried to delete item that wasn't there.");
++  pg_log("error", "Tried to delete item that wasn't there.");
+ }
+ 
+ 
+@@ -72,7 +72,7 @@
+     next = l->next;
+     if (l->id < 0)
+     {
+-      log("error", "Bad item entry on compress .. auto deleted.");
++      pg_log("error", "Bad item entry on compress .. auto deleted.");
+       delete_entry_item(sp, l);
+     }
+     else
+@@ -308,14 +308,14 @@
+   oldstack = stack;
+ 
+   if (sys_flags & VERBOSE || sys_flags & PANIC)
+-    log("boot", "Loading items from disk");
++    pg_log("boot", "Loading items from disk");
+ 
+   fd = open("files/items/saved.items", O_RDONLY | O_NDELAY);
+   if (fd < 0)
+   {
+     sprintf(oldstack, "Failed to load items file");
+     stack = end_string(oldstack);
+-    log("error", oldstack);
++    pg_log("error", oldstack);
+     top_item = 0;
+     item_unique = 0;
+     stack = oldstack;
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/lists.c /tmp/pgplus-patchwork/lists.c
+--- a/lists.c	2026-03-22 20:07:37.429279661 -0400
++++ b/lists.c	2026-03-22 21:14:01.306466732 -0400
+@@ -108,7 +108,7 @@
+     }
+     else
+       scan = scan->next;
+-  log("error", "Tried to delete list entry that wasn't there.");
++  pg_log("error", "Tried to delete list entry that wasn't there.");
+ }
+ 
+ 
+@@ -2449,7 +2449,7 @@
+   }
+   if (!splyr)
+   {
+-    log("error", "Spooned again chris. check_legal_entry");
++    pg_log("error", "Spooned again chris. check_legal_entry");
+     return 0;
+   }
+   if ((splyr->residency == SYSTEM_ROOM))
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/mail.c /tmp/pgplus-patchwork/mail.c
+--- a/mail.c	2026-03-22 20:07:37.401279235 -0400
++++ b/mail.c	2026-03-22 21:14:01.308466764 -0400
+@@ -146,8 +146,8 @@
+     sp = find_saved_player(oldstack);
+     if (!sp)
+     {
+-      log("mail", "Bad owner name in mail(1)");
+-      log("mail", oldstack);
++      pg_log("mail", "Bad owner name in mail(1)");
++      pg_log("mail", oldstack);
+       unlink_mail(find_note(n->next_sent));
+       scan = 0;
+     }
+@@ -206,7 +206,7 @@
+   {
+     sprintf(stack, "Syncing note hash %d.", number);
+     stack = end_string(stack);
+-    log("sync", oldstack);
++    pg_log("sync", oldstack);
+     stack = oldstack;
+   }
+   t = time(0);
+@@ -274,11 +274,11 @@
+     return;
+ 
+   if (sys_flags & VERBOSE || sys_flags & PANIC)
+-    log("sync", "Dumping notes to disk");
++    pg_log("sync", "Dumping notes to disk");
+   for (n = 0; n < NOTE_HASH_SIZE; n++)
+     sync_note_hash(n);
+   if (sys_flags & VERBOSE || sys_flags & PANIC)
+-    log("sync", "Note dump completed");
++    pg_log("sync", "Note dump completed");
+ 
+ #ifdef BSDISH
+   fd = open("files/notes/track", O_CREAT | O_WRONLY | O_TRUNC, S_IRUSR | S_IWUSR);
+@@ -389,7 +389,7 @@
+   oldstack = stack;
+ 
+   if (sys_flags & VERBOSE || sys_flags & PANIC)
+-    log("boot", "Loading notes from disk");
++    pg_log("boot", "Loading notes from disk");
+ 
+ #ifdef PC
+   fd = open("files\\notes\\track", O_RDONLY | O_BINARY);
+@@ -400,7 +400,7 @@
+   {
+     sprintf(oldstack, "Failed to load track file");
+     stack = end_string(oldstack);
+-    log("error", oldstack);
++    pg_log("error", oldstack);
+     unique = 1;
+     news_start = 0;
+     snews_start = 0;
+@@ -439,7 +439,7 @@
+     {
+       sprintf(oldstack, "Failed to load note hash%d", n);
+       stack = end_string(oldstack);
+-      log("error", oldstack);
++      pg_log("error", oldstack);
+       stack = oldstack;
+     }
+     else
+@@ -1455,7 +1455,7 @@
+       sprintf(stack, "(2) mail, %s - no current", m->name);
+     }
+     stack = end_string(stack);
+-    log("mail", temp);
++    pg_log("mail", temp);
+     stack = temp;
+     unlink_mail(find_note(m->next_sent));
+   }
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/news.c /tmp/pgplus-patchwork/news.c
+--- a/news.c	2026-03-22 20:07:37.429279661 -0400
++++ b/news.c	2026-03-22 21:14:01.312466827 -0400
+@@ -972,7 +972,7 @@
+   if (!nh)
+   {
+     tell_player(p, " Erg, malloc fails, try again ...\n");
+-    log("error", "malloc failed in news followup");
++    pg_log("error", "malloc failed in news followup");
+     return;
+   }
+   memset(nh, 0, sizeof(news_header));
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/parse.c /tmp/pgplus-patchwork/parse.c
+--- a/parse.c	2026-03-22 20:04:34.170460723 -0400
++++ b/parse.c	2026-03-22 21:14:01.315466874 -0400
+@@ -66,7 +66,7 @@
+   else
+     sprintf(stack_check, "Bad stack somewhere, missing %d bytes", missing);
+   stack = end_string(stack_check);
+-  log("stack", stack_check);
++  pg_log("stack", stack_check);
+   stack = stack_check;
+ }
+ 
+@@ -879,7 +879,7 @@
+   oldstack = stack;
+   sprintf(stack, "%s leaves -- %d sus left", p->name, csu - 1);
+   stack = end_string(stack);
+-  log("su", oldstack);
++  pg_log("su", oldstack);
+   stack = oldstack;
+ }
+ 
+@@ -1283,7 +1283,7 @@
+ 		     LINE
+ 		     "\n\n", scan->name);
+ 	  scan->idled_out_count++;
+-	  log("idle", scan->lower_name);
++	  pg_log("idle", scan->lower_name);
+ 	  quit(scan, 0);
+ 	}
+       }
+@@ -1503,7 +1503,7 @@
+ 	stack = oldstack;
+ 	break;
+       case 0:
+-	log("shutdown", shutdown_reason);
++	pg_log("shutdown", shutdown_reason);
+ 	sys_flags |= SHUTDOWN;
+ 	stack = oldstack;
+ 	return;
+@@ -1692,7 +1692,7 @@
+ 
+ 
+   if (sys_flags & VERBOSE)
+-    log("boot", "Loading help pages");
++    pg_log("boot", "Loading help pages");
+ 
+ 
+   if (help_list)
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/plists.c /tmp/pgplus-patchwork/plists.c
+--- a/plists.c	2026-03-22 20:07:37.487280543 -0400
++++ b/plists.c	2026-03-22 21:14:01.317466905 -0400
+@@ -468,7 +468,7 @@
+   signal(SIGBUS, error_on_load);
+ #endif /* hpux | linux */
+ 
+-  log("boot", "Loading all player files");
++  pg_log("boot", "Loading all player files");
+ 
+   oldstack = stack;
+   hash_length = HASH_SIZE * sizeof(saved_player *);
+@@ -593,7 +593,7 @@
+   oldstack = stack;
+   for (c = 'a'; c <= 'z'; c++)
+     sync_to_file(c, 0);
+-  log("sync", "Full Sync Completed.");
++  pg_log("sync", "Full Sync Completed.");
+ }
+ 
+ /* fork and sync the playerfiles */
+@@ -604,7 +604,7 @@
+   fl = fork();
+   if (fl == -1)
+   {
+-    log("error", "Forked up!");
++    pg_log("error", "Forked up!");
+     return;
+   }
+   if (fl > 0)
+@@ -644,7 +644,7 @@
+       sum += (int) (*c) - 'a';
+     else
+     {
+-      log("error", "Remove bad name from save files");
++      pg_log("error", "Remove bad name from save files");
+       return 0;
+     }
+   }
+@@ -1363,7 +1363,7 @@
+     scan = scan->hash_next;
+   }
+   if (!scan)
+-    log("error", "Bad hash list");
++    pg_log("error", "Bad hash list");
+   else if (!previous)
+     hashlist[p->hash_top] = p->hash_next;
+   else
+@@ -1390,7 +1390,7 @@
+       scan = scan->room_next;
+     }
+     if (!scan)
+-      log("error", "Bad Location list");
++      pg_log("error", "Bad Location list");
+     else if (!previous)
+       p->location->players_top = p->room_next;
+     else
+@@ -1873,7 +1873,7 @@
+ 	    scan = scan->room_next;
+ 	  }
+ 	  if (!scan)
+-	    log("error", "Bad Location list");
++	    pg_log("error", "Bad Location list");
+ 	  else if (!previous)
+ 	    search->location->players_top = p;
+ 	  else
+@@ -1933,7 +1933,7 @@
+     scan = scan->hash_next;
+   }
+   if (!scan)
+-    log("error", "Bad non-name hash list");
++    pg_log("error", "Bad non-name hash list");
+   else if (!previous)
+     hashlist[0] = p->hash_next;
+   else
+@@ -2392,9 +2392,9 @@
+     sprintf(stack, "Password fail: %s - %s", get_address(p, NULL), p->name);
+     stack = end_string(stack);
+     if (p->residency & SU)
+-      log("sufailpass", oldstack);
++      pg_log("sufailpass", oldstack);
+     else
+-      log("connection", oldstack);
++      pg_log("connection", oldstack);
+     stack = oldstack;
+     p->flags |= NO_SAVE_LAST_ON;
+     quit(p, "");
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/reboot.c /tmp/pgplus-patchwork/reboot.c
+--- a/reboot.c	2026-03-22 20:07:37.419279509 -0400
++++ b/reboot.c	2026-03-22 21:14:01.318466920 -0400
+@@ -287,7 +287,7 @@
+ 
+   sys_flags &= ~SHUTDOWN;
+ 
+-  log("error", "Failed to execlp!");
++  pg_log("error", "Failed to execlp!");
+   SUWALL(" -=*> Failed to reboot ... !!!\n");
+ 
+ }
+@@ -381,7 +381,7 @@
+       scan = scan->room_next;
+     }
+     if (!scan)
+-      log("error", "Bad Location list 2");
++      pg_log("error", "Bad Location list 2");
+     else if (!previous)
+     {
+       p->location->players_top = p->room_next;
+@@ -490,7 +490,7 @@
+     scan = scan->hash_next;
+   }
+   if (!scan)
+-    log("error", "Bad non-name hash list");
++    pg_log("error", "Bad non-name hash list");
+   else if (!previous)
+     hashlist[0] = p->hash_next;
+   else
+@@ -544,7 +544,7 @@
+   f = fopen(PLAYER_LIST_FILE, "r");
+   if (!f)
+   {
+-    log("error", "When rebooting, in retrieve_players, fopen failed.");
++    pg_log("error", "When rebooting, in retrieve_players, fopen failed.");
+     return;
+   }
+   memset(namein, 0, 160);
+@@ -588,7 +588,7 @@
+     return 0;
+ 
+   SUWALL(" -=*> Starting reboot ...\n");
+-  log("boot", "Rebooting ...");
++  pg_log("boot", "Rebooting ...");
+ 
+   if (reboot_msg[0])
+     raw_wall(reboot_msg);
+@@ -654,7 +654,7 @@
+ 
+   if (!reboot_multi_file)
+   {
+-    log("reboot", "Couldn't open junk/rebooting/multi for writing");
++    pg_log("reboot", "Couldn't open junk/rebooting/multi for writing");
+     return 1;
+   }
+ 
+@@ -701,7 +701,7 @@
+ 
+   if (!(reboot_multi_file.where))
+   {
+-    log("reboot", "Couldn't open junk/rebooting/multi for reading");
++    pg_log("reboot", "Couldn't open junk/rebooting/multi for reading");
+     return;
+   }
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/robot_plists.c /tmp/pgplus-patchwork/robot_plists.c
+--- a/robot_plists.c	2026-03-22 20:07:37.438279798 -0400
++++ b/robot_plists.c	2026-03-22 21:14:01.321466967 -0400
+@@ -25,7 +25,7 @@
+   move *new_move;
+   saved_player *sp;
+ 
+-  log("boot", "Initialising robots");
++  pg_log("boot", "Initialising robots");
+   oldstack = stack;
+   memset(nametoget, 0, MAX_NAME);
+   memset(tmpstring, 0, 10);
+@@ -33,7 +33,7 @@
+   robots = load_file("files/robots");
+   if (!robots.where)
+   {
+-    log("error", "Failed to load robots file.");
++    pg_log("error", "Failed to load robots file.");
+     stack = oldstack;
+     return;
+   }
+@@ -154,7 +154,7 @@
+       {
+ 	sprintf(stack, "Failed to find save player for robot: %s", nametoget);
+ 	stack = end_string(stack);
+-	log("robot", oldstack);
++	pg_log("robot", oldstack);
+ 	stack = oldstack;
+ 	/* skip actions for the robot */
+ 	while (*scan && *scan != '#')
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/room.c /tmp/pgplus-patchwork/room.c
+--- a/room.c	2026-03-22 20:07:37.445279904 -0400
++++ b/room.c	2026-03-22 21:14:01.323466999 -0400
+@@ -576,7 +576,7 @@
+       sprintf(stack, " room: %s.%s", p->location->owner->lower_name,
+ 	      p->location->id);
+       stack = end_string(stack);
+-      log("error", oldstack);
++      pg_log("error", oldstack);
+       stack = oldstack;
+       *stack = 0;
+     }
+@@ -1373,7 +1373,7 @@
+       scan = scan->room_next;
+     }
+     if (!scan)
+-      log("error", "Bad Location list");
++      pg_log("error", "Bad Location list");
+     else if (!previous)
+       p->location->players_top = p->room_next;
+     else
+@@ -1486,7 +1486,7 @@
+       scan = scan->room_next;
+     }
+     if (!scan)
+-      log("error", "Bad Location list");
++      pg_log("error", "Bad Location list");
+     else if (!previous)
+     {
+       p->location->players_top = p->room_next;
+@@ -1608,7 +1608,7 @@
+ 	scan = scan->room_next;
+       }
+       if (!scan)
+-	log("error", "Bad Location list");
++	pg_log("error", "Bad Location list");
+       else
+ 	previous->room_next = p->room_next;
+     }
+@@ -1915,7 +1915,7 @@
+   file lf;
+ 
+   if (sys_flags & VERBOSE)
+-    log("boot", "Loading rooms.");
++    pg_log("boot", "Loading rooms.");
+ 
+   room_df = dynamic_init("rooms", 256);
+ 
+@@ -1938,7 +1938,7 @@
+   boot_room = convert_room(stdout_player, sys_room_id("boot"));
+ 
+   if (sys_flags & VERBOSE)
+-    log("boot", "Common rooms loaded.");
++    pg_log("boot", "Common rooms loaded.");
+ }
+ 
+ 
+@@ -2180,7 +2180,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad where listing, abort.\n");
+-      log("error", "Bad where list");
++      pg_log("error", "Bad where list");
+       stack = oldstack;
+       return;
+     }
+@@ -3647,9 +3647,9 @@
+   stack = oldstack;
+   sprintf(stack, "%s throws %s in jail, %s", p->name, p2->name, fortime);
+   stack = end_string(stack);
+-  log("jail", oldstack);
++  pg_log("jail", oldstack);
+   if (timeout < 0)
+-    log("forever", oldstack);
++    pg_log("forever", oldstack);
+   stack = oldstack;
+ }
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/session.c /tmp/pgplus-patchwork/session.c
+--- a/session.c	2026-03-22 20:04:34.173460770 -0400
++++ b/session.c	2026-03-22 21:14:01.324467015 -0400
+@@ -111,7 +111,7 @@
+ 
+   sprintf(stack, "%s- %s", p->name, session);
+   stack = end_string(stack);
+-  log("session", oldstack);
++  pg_log("session", oldstack);
+   stack = oldstack;
+ }
+ 
+@@ -163,7 +163,7 @@
+ 
+     sprintf(stack, "%s- %s", p->name, session);
+     stack = end_string(stack);
+-    log("session", oldstack);
++    pg_log("session", oldstack);
+     stack = oldstack;
+   }
+   session_reset = 0;
+@@ -338,7 +338,7 @@
+ 	stack = strchr(stack, 0);
+       }
+       else
+-	log("reply", "Too longer reply string !!!");
++	pg_log("reply", "Too longer reply string !!!");
+     }
+   stack = end_string(stack);
+ 
+@@ -362,7 +362,7 @@
+     }
+     if (!mark)
+     {
+-      log("reply", "Can't find player in reply string!!");
++      pg_log("reply", "Can't find player in reply string!!");
+       return;
+     }
+     for (scan = oldstack; scan != mark;)
+@@ -671,7 +671,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad who listing, abort.\n");
+-      log("error", "Bad who list (session.c)");
++      pg_log("error", "Bad who list (session.c)");
+       stack = oldstack;
+       return;
+     }
+@@ -860,7 +860,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad who listing, abort.\n");
+-      log("error", "Bad who list (session.c)");
++      pg_log("error", "Bad who list (session.c)");
+       stack = oldstack;
+       return;
+     }
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/shortcut.c /tmp/pgplus-patchwork/shortcut.c
+--- a/shortcut.c	2026-03-22 20:04:34.173460770 -0400
++++ b/shortcut.c	2026-03-22 21:14:01.326467046 -0400
+@@ -24,7 +24,7 @@
+   vsprintf(stack, format, argum);
+   va_end(argum);
+   stack = end_string(stack);
+-  log(fil, oldstack);
++  pg_log(fil, oldstack);
+   stack = oldstack;
+ }
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/socials.c /tmp/pgplus-patchwork/socials.c
+--- a/socials.c	2026-03-22 20:07:37.410279372 -0400
++++ b/socials.c	2026-03-22 21:14:01.328467077 -0400
+@@ -1140,7 +1140,7 @@
+   if (!p->social)
+   {
+     tell_player(p, " Ouch lowlever error!\n");
+-    log("error", "failed to malloc in creation of social");
++    pg_log("error", "failed to malloc in creation of social");
+     return;
+   }
+   memset(p->social, 0, sizeof(generic_social));
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/socket.c /tmp/pgplus-patchwork/socket.c
+--- a/socket.c	2026-03-22 20:07:37.469280269 -0400
++++ b/socket.c	2026-03-22 21:14:01.330467108 -0400
+@@ -426,7 +426,7 @@
+   main_descriptor = socket(AF_INET, SOCK_STREAM, IPROTO);
+   if (main_descriptor < 0)
+   {
+-    log("boot", "Couldn't grab the socket!!!");
++    pg_log("boot", "Couldn't grab the socket!!!");
+     exit(-1);
+   }
+   if (setsockopt(main_descriptor, SOL_SOCKET, SO_REUSEADDR, (char *) &dummy,
+@@ -438,7 +438,7 @@
+ 
+   if (bind(main_descriptor, (struct sockaddr *) &main_socket, sizeof(main_socket)) < 0)
+   {
+-    log("boot", "Couldn't bind socket - something is on that port number!");
++    pg_log("boot", "Couldn't bind socket - something is on that port number!");
+     exit(-2);
+   }
+   if (listen(main_descriptor, 5) < 0)
+@@ -446,7 +446,7 @@
+ 
+   sprintf(oldstack, "Main socket bound and listening on port %d", port);
+   stack = end_string(oldstack);
+-  log("boot", oldstack);
++  pg_log("boot", oldstack);
+ 
+   stack = oldstack;
+ }
+@@ -466,7 +466,7 @@
+       if (errno != EPIPE)
+ 	return;
+ 
+-      log("sigpipe", "Angel pipe closed");
++      pg_log("sigpipe", "Angel pipe closed");
+       close(alive_descriptor);	/* try to clean up */
+       alive_descriptor = -1;
+     }
+@@ -491,12 +491,12 @@
+   {
+     close(alive_descriptor);
+     alive_descriptor = -1;
+-    log("boot", "Failed to connect to angel, we are on our own from here.");
++    pg_log("boot", "Failed to connect to angel, we are on our own from here.");
+     return;
+   }
+   do_alive_ping();
+ 
+-  log("boot", "Alive and kicking");
++  pg_log("boot", "Alive and kicking");
+ 
+ }
+ 
+@@ -596,12 +596,12 @@
+   new_socket = accept(main_descriptor, (struct sockaddr *) &incoming, &length);
+   if ((new_socket < 0) && errno == EINTR)
+   {
+-    log("error", "EINTR accept trap");
++    pg_log("error", "EINTR accept trap");
+     return;
+   }
+   if (new_socket < 0)
+   {
+-    log("error", "Error accepting new connection.");
++    pg_log("error", "Error accepting new connection.");
+     return;
+   }
+ 
+@@ -787,7 +787,7 @@
+   if (ioctl(p->fd, FIONREAD, &chars_ready) == -1)
+   {
+     quit(p, 0);
+-    log("error", "PANIC on FIONREAD ioctl");
++    pg_log("error", "PANIC on FIONREAD ioctl");
+     perror("SpoooN (socket.c)");
+     return;
+   }
+@@ -799,10 +799,10 @@
+       {
+ 	sprintf(oldstack, "%s went netdead.", p->name);
+ 	stack = end_string(oldstack);
+-	log("connection", oldstack);
++	pg_log("connection", oldstack);
+       }
+       else
+-	log("connection", "Connection went netdead on login.");
++	pg_log("connection", "Connection went netdead on login.");
+     }
+     quit(p, 0);
+     stack = oldstack;
+@@ -819,7 +819,7 @@
+     nread = read(p->fd, readbuf, chars_ready < (int)sizeof(readbuf) ? chars_ready : (int)sizeof(readbuf));
+     if (nread <= 0)
+     {
+-      log("connection", "Caught read error on socket.");
++      pg_log("connection", "Caught read error on socket.");
+       return;
+     }
+     for (i = 0; !(p->flags & PANIC) && i < nread; i++)
+@@ -869,7 +869,7 @@
+ 	    {
+ 	      if (write(p->fd, &c, 1) < 0 && errno != EINTR)
+ 	      {
+-		log("error", "Echoing back to player.");
++		pg_log("error", "Echoing back to player.");
+ 		quit(p, 0);
+ 		return;
+ 	      }
+@@ -1306,7 +1306,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad do_ping listing, abort.\n");
+-      log("error", "Bad do_ping list (socket.c)");
++      pg_log("error", "Bad do_ping list (socket.c)");
+       stack = oldstack;
+       return;
+     }
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/softmsg.c /tmp/pgplus-patchwork/softmsg.c
+--- a/softmsg.c	2026-03-22 20:04:34.174460786 -0400
++++ b/softmsg.c	2026-03-22 21:14:01.332467140 -0400
+@@ -34,7 +34,7 @@
+   {
+     if (!strcasecmp(type, "max_log_size"))	/* ouch */
+       return "5000";
+-    log("error", "Softmsg file for config_msg aint loaded!");
++    pg_log("error", "Softmsg file for config_msg aint loaded!");
+     return "error";
+   }
+   got = lineval(config_msg.where, type);
+@@ -65,7 +65,7 @@
+ 
+   if (!admin_msg.where || !*admin_msg.where)	/* file aint loaded */
+   {
+-    log("error", "Softmsg file for admin_msg aint loaded!");
++    pg_log("error", "Softmsg file for admin_msg aint loaded!");
+     return "-=*> Erg erg erg";
+   }
+   got = lineval(admin_msg.where, type);
+@@ -87,7 +87,7 @@
+ 
+   if (!shutdowns_msg.where || !*shutdowns_msg.where)	/* file aint loaded */
+   {
+-    log("error", "Softmsg file for shutdowns_msg aint loaded!");
++    pg_log("error", "Softmsg file for shutdowns_msg aint loaded!");
+     return "";
+   }
+   got = lineval(shutdowns_msg.where, type);
+@@ -107,7 +107,7 @@
+ 
+   if (!frogs_msg.where || !*frogs_msg.where)
+   {
+-    log("error", "Softmsg file for frogs_msg aint loaded!");
++    pg_log("error", "Softmsg file for frogs_msg aint loaded!");
+     return "I want my rattle";
+   }
+   got = lineval(frogs_msg.where, type);
+@@ -130,7 +130,7 @@
+   memset(smbuf, 0, 1024);
+   if (!plists_msg.where || !*plists_msg.where)
+   {
+-    log("error", "Softmsg file for plists_msg aint loaded!");
++    pg_log("error", "Softmsg file for plists_msg aint loaded!");
+     return "Erg Erg Erg";
+   }
+   got = lineval(plists_msg.where, type);
+@@ -152,7 +152,7 @@
+   memset(smbuf, 0, 1024);
+   if (!pdefaults_msg.where || !*pdefaults_msg.where)
+   {
+-    log("error", "Softmsg file for pdefaults_msg aint loaded!");
++    pg_log("error", "Softmsg file for pdefaults_msg aint loaded!");
+     return "Erg Erg Erg";
+   }
+   got = lineval(pdefaults_msg.where, type);
+@@ -174,7 +174,7 @@
+   memset(smbuf, 0, 1024);
+   if (!session_msg.where || !*session_msg.where)
+   {
+-    log("error", "Softmsg file for session_msg aint loaded!");
++    pg_log("error", "Softmsg file for session_msg aint loaded!");
+     return "not set";
+   }
+   got = lineval(session_msg.where, type);
+@@ -213,7 +213,7 @@
+   memset(smbuf, 0, 1024);
+   if (!rooms_msg.where || !*rooms_msg.where)
+   {
+-    log("error", "Softmsg file for rooms_msg aint loaded!");
++    pg_log("error", "Softmsg file for rooms_msg aint loaded!");
+     return "erg erg erg";
+   }
+   got = lineval(rooms_msg.where, type);
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/spodlist.c /tmp/pgplus-patchwork/spodlist.c
+--- a/spodlist.c	2026-03-22 20:04:34.174460786 -0400
++++ b/spodlist.c	2026-03-22 21:14:01.333467156 -0400
+@@ -81,7 +81,7 @@
+   new_node = malloc(sizeof(struct spodlist));
+   if (new_node == NULL)		/* out of memory */
+   {
+-    log("error", "Out of memory to malloc in spodlist.c");
++    pg_log("error", "Out of memory to malloc in spodlist.c");
+     return;
+   }
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/tag.c /tmp/pgplus-patchwork/tag.c
+--- a/tag.c	2026-03-22 20:04:34.175460801 -0400
++++ b/tag.c	2026-03-22 21:14:01.335467187 -0400
+@@ -1692,7 +1692,7 @@
+     if (!scan)
+     {
+       tell_player(p, " Bad who listing, abort.\n");
+-      log("error", "Bad who list (tag.c)");
++      pg_log("error", "Bad who list (tag.c)");
+       stack = oldstack;
+       return;
+     }
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' src/talking.c /tmp/pgplus-patchwork/talking.c
+--- a/talking.c	2026-03-22 20:07:37.411279387 -0400
++++ b/talking.c	2026-03-22 21:14:01.338467234 -0400
+@@ -237,7 +237,7 @@
+     stack = oldstack;
+     sprintf(stack, "%s reported to %s", p->name, p2->name);
+     stack = end_string(stack);
+-    log("reportto", oldstack);
++    pg_log("reportto", oldstack);
+     stack = oldstack;
+     sprintf(stack, "\n -=> %s is reporting the following to you:\n", p->name);
+     stack = end_string(stack);

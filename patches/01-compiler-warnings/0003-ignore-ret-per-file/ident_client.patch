@@ -1,0 +1,15 @@
+diff --git a/ident_client.c b/ident_client.c
+index 8375e06..2465604 100644
+--- a/ident_client.c
++++ b/ident_client.c
+@@ -170,8 +170,8 @@ int init_ident_server(void)
+ 			close(IDENT_CLIENT_WRITE);
+ 			close(0);
+-			dup(IDENT_SERVER_READ);
++			IGNORE_RET(dup(IDENT_SERVER_READ));
+ 			close(IDENT_SERVER_READ);
+ 			close(1);
+-			dup(IDENT_SERVER_WRITE);
++			IGNORE_RET(dup(IDENT_SERVER_WRITE));
+ 			close(IDENT_SERVER_WRITE);
+ 			execlp("bin/ident_server", namebuffer, (char *)NULL);

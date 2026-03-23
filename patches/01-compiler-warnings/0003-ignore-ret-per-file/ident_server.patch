@@ -1,0 +1,18 @@
+diff --git a/ident_server.c b/ident_server.c
+index 4b6fb3b..db47bb8 100644
+--- a/ident_server.c
++++ b/ident_server.c
+@@ -135,5 +135,5 @@ int main(int argc, char *argv[])
+ 
+ 	/* First things first, let the client know we're alive */
+-	write(1, IDENT_SERVER_CONNECT_MSG, strlen(IDENT_SERVER_CONNECT_MSG));
++	IGNORE_RET(write(1, IDENT_SERVER_CONNECT_MSG, strlen(IDENT_SERVER_CONNECT_MSG)));
+ 
+ 	/* Need this to keep in sync with the client side
+@@ -732,5 +732,5 @@ void process_result(int slot)
+ 	*t = '\0';
+ 	/* Now actually send the reply to the client */
+-	write(1, scratch, (t - scratch));
++	IGNORE_RET(write(1, scratch, (t - scratch)));
+ #if defined(DEBUG_IDENT)
+ 	logid("ident_ids", "SERVER: slot %d, ident_id %d, reply '%s'",

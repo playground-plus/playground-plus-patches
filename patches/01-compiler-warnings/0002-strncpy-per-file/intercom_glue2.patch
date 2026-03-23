@@ -1,0 +1,15 @@
+diff --git a/intercom_glue2.c b/intercom_glue2.c
+index 604131e..7a20d44 100644
+--- a/intercom_glue2.c
++++ b/intercom_glue2.c
+@@ -66,5 +66,9 @@ static void tell_intercom_channel(char *str)
+   if (namelen > 0)
+   {
+-    strncpy(name, str, (strlen(str)-namelen) );
++    int copylen = strlen(str) - namelen;
++    if (copylen > (int)(sizeof(name) - 1))
++      copylen = sizeof(name) - 1;
++    memcpy(name, str, copylen);
++    name[copylen] = '\0';
+   }
+ 

@@ -1,0 +1,16 @@
+diff --git a/xstring.c b/xstring.c
+index 46b8b80..942ca2f 100644
+--- a/xstring.c
++++ b/xstring.c
+@@ -182,9 +182,9 @@ char *replace(char *str, char *find, char *rep)
+   {
+     /* seed */
+-    strncpy(returnstr, single_replace(str, find, rep), 51100);
++    snprintf(returnstr, sizeof(returnstr), "%s", single_replace(str, find, rep));
+ 
+     /* recursion */
+     while (strstr(returnstr, find))
+-      strncpy(returnstr, single_replace(returnstr, find, rep), 51100);
++      snprintf(returnstr, sizeof(returnstr), "%s", single_replace(returnstr, find, rep));
+ 
+     return returnstr;

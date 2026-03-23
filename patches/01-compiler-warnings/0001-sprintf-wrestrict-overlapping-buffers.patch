@@ -1,0 +1,84 @@
+diff --git a/admin.c b/admin.c
+index 664e4b8..7c9e273 100644
+--- a/admin.c
++++ b/admin.c
+@@ -2014,6 +2014,11 @@ void make_new_character(player * p, char *str)
+   np->location = 0;
+   destroy_player(np);
+-  cpy = stack;
+-  sprintf(cpy, "%s creates %s.", p->name, oldstack);
++  {
++    char tmp_name[MAX_NAME];
++    strncpy(tmp_name, oldstack, MAX_NAME - 1);
++    tmp_name[MAX_NAME - 1] = 0;
++    cpy = stack;
++    sprintf(cpy, "%s creates %s.", p->name, tmp_name);
++  }
+   stack = end_string(cpy);
+   pg_log("make", cpy);
+diff --git a/channel.c b/channel.c
+index ca79952..28fb7ea 100644
+--- a/channel.c
++++ b/channel.c
+@@ -214,5 +214,10 @@ void any_chan(char *prefix,
+   command_type = 0;
+ 
+-  sprintf(stack, "%s ", prefix);
++  {
++    char tmp_prefix[512];
++    strncpy(tmp_prefix, prefix, sizeof(tmp_prefix) - 1);
++    tmp_prefix[sizeof(tmp_prefix) - 1] = 0;
++    sprintf(stack, "%s ", tmp_prefix);
++  }
+   stack = strchr(stack, 0);
+ 
+diff --git a/lists.c b/lists.c
+index 0d0b5d9..149c15d 100644
+--- a/lists.c
++++ b/lists.c
+@@ -394,6 +394,9 @@ void clear_list(player * p, char *str)
+       if (!l)
+       {
++	char tmp_entry[256];
++	strncpy(tmp_entry, oldstack, sizeof(tmp_entry) - 1);
++	tmp_entry[sizeof(tmp_entry) - 1] = 0;
+ 	text = stack;
+-	sprintf(stack, " Can't find any list entry for '%s'.\n", oldstack);
++	sprintf(stack, " Can't find any list entry for '%s'.\n", tmp_entry);
+ 	stack = end_string(stack);
+ 	tell_player(p, text);
+@@ -450,6 +453,9 @@ int get_flags(player * p, char *flags, flag_list * list)
+     if (!new)
+     {
++      char tmp_flag[256];
++      strncpy(tmp_flag, oldstack, sizeof(tmp_flag) - 1);
++      tmp_flag[sizeof(tmp_flag) - 1] = 0;
+       text = stack;
+-      sprintf(stack, " Can't find flag '%s'.\n", oldstack);
++      sprintf(stack, " Can't find flag '%s'.\n", tmp_flag);
+       stack = end_string(stack);
+       tell_player(p, text);
+diff --git a/mail.c b/mail.c
+index 942f153..bbba9a2 100644
+--- a/mail.c
++++ b/mail.c
+@@ -1091,14 +1091,17 @@ void end_mail(player * p)
+     else
+     {
++      char tmp_name_list[1024];
++      strncpy(tmp_name_list, name_list, sizeof(tmp_name_list) - 1);
++      tmp_name_list[sizeof(tmp_name_list) - 1] = 0;
+       if (mail->flags & ANONYMOUS)
+ 	sprintf(stack, "\nDate: %s"
+ 		"\nFrom: <anonymous>"
+ 		"\nTo: %s"
+-		"\nSubject: %s^N\n\n", convert_time(mail->date), name_list, mail->header);
++		"\nSubject: %s^N\n\n", convert_time(mail->date), tmp_name_list, mail->header);
+       else
+ 	sprintf(stack, "\nDate: %s"
+ 		"\nFrom: %s"
+ 		"\nTo: %s"
+-		"\nSubject: %s^N\n\n", convert_time(mail->date), mail->name, name_list, mail->header);
++		"\nSubject: %s^N\n\n", convert_time(mail->date), mail->name, tmp_name_list, mail->header);
+     }
+     stack = strchr(stack, 0);

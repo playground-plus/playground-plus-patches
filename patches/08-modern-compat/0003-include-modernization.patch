@@ -1,0 +1,335 @@
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/admin2.c /tmp/pgplus-patchwork/admin2.c
+--- a/admin2.c	2026-03-22 21:14:01.263466059 -0400
++++ b/admin2.c	2026-03-22 21:23:47.791413490 -0400
+@@ -5,11 +5,7 @@
+  */
+ 
+ #include <string.h>
+-#include <memory.h>
+ #include <time.h>
+-#ifndef BSDISH
+-#include <malloc.h>
+-#endif
+ #include <ctype.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/admin.c /tmp/pgplus-patchwork/admin.c
+--- a/admin.c	2026-03-22 21:14:01.265466090 -0400
++++ b/admin.c	2026-03-22 21:23:47.793413520 -0400
+@@ -5,11 +5,7 @@
+  */
+ 
+ #include <string.h>
+-#include <memory.h>
+ #include <time.h>
+-#ifndef BSDISH
+-#include <malloc.h>
+-#endif
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <ctype.h>
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/aliases.c /tmp/pgplus-patchwork/aliases.c
+--- a/aliases.c	2026-03-22 21:14:01.266466106 -0400
++++ b/aliases.c	2026-03-22 21:23:47.795413550 -0400
+@@ -6,11 +6,7 @@
+ 
+ #include <ctype.h>
+ #include <string.h>
+-#ifndef BSDISH
+-#include <malloc.h>
+-#endif
+ #include <fcntl.h>
+-#include <memory.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/angel.c /tmp/pgplus-patchwork/angel.c
+--- a/angel.c	2026-03-22 21:14:01.268466137 -0400
++++ b/angel.c	2026-03-22 21:23:47.812413805 -0400
+@@ -34,6 +34,7 @@
+ #include <assert.h>
+ 
+ #include "include/config.h"
++#include <time.h>
+ #include "xstring.c"
+ 
+ /* a trade off, we have to define these here cause angel 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/commands.c /tmp/pgplus-patchwork/commands.c
+--- a/commands.c	2026-03-22 21:14:01.274466231 -0400
++++ b/commands.c	2026-03-22 21:23:47.764413086 -0400
+@@ -10,7 +10,6 @@
+ #include <errno.h>
+ #include <string.h>
+ #include <stdlib.h>
+-#include <memory.h>
+ #include <unistd.h>
+ #include <sys/stat.h>
+ #include <fcntl.h>
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/editor.c /tmp/pgplus-patchwork/editor.c
+--- a/editor.c	2026-03-22 21:14:01.283466372 -0400
++++ b/editor.c	2026-03-22 21:23:47.839414209 -0400
+@@ -4,12 +4,12 @@
+  * ---------------------------------------------------------------------------
+  */
+ 
+-#include <memory.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <ctype.h>
+ 
+ #include "include/config.h"
++#include <string.h>
+ #include "include/player.h"
+ #include "include/fix.h"
+ #include "include/proto.h"
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/examine.c /tmp/pgplus-patchwork/examine.c
+--- a/examine.c	2026-03-22 21:14:01.285466403 -0400
++++ b/examine.c	2026-03-22 21:23:47.768413146 -0400
+@@ -9,7 +9,6 @@
+ #include <errno.h>
+ #include <string.h>
+ #include <stdlib.h>
+-#include <memory.h>
+ 
+ #include "include/config.h"
+ #include "include/player.h"
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/gag.c /tmp/pgplus-patchwork/gag.c
+--- a/gag.c	2026-03-22 21:14:01.286466419 -0400
++++ b/gag.c	2026-03-22 21:23:47.797413580 -0400
+@@ -12,7 +12,6 @@
+ #include <stdlib.h>
+ #endif
+ #include <fcntl.h>
+-#include <memory.h>
+ 
+ #include "include/config.h"
+ #include "include/player.h"
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/glue.c /tmp/pgplus-patchwork/glue.c
+--- a/glue.c	2026-03-22 21:14:01.290466482 -0400
++++ b/glue.c	2026-03-22 21:23:47.771413191 -0400
+@@ -17,7 +17,6 @@
+ #include <string.h>
+ #include <stdio.h>
+ #include <time.h>
+-#include <memory.h>
+ #include <sys/socket.h>
+ #include <assert.h>
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/include/config.h /tmp/pgplus-patchwork/include/config.h
+--- a/include/config.h	2026-03-22 20:07:37.418279494 -0400
++++ b/include/config.h	2026-03-22 21:23:47.842414254 -0400
+@@ -40,6 +40,7 @@
+ 
+ /* which malloc routines to use */
+ 
++#include <stdlib.h>
+ #define MALLOC(x) malloc(x)
+ #define FREE(x) free(x)
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/include/proto.h /tmp/pgplus-patchwork/include/proto.h
+--- a/include/proto.h	2026-03-22 21:23:25.781083784 -0400
++++ b/include/proto.h	2026-03-22 21:23:47.845414299 -0400
+@@ -1,3 +1,4 @@
++#include <sys/types.h>
+ /*
+  * Playground+ - proto.h
+  * Standard set of prototypes
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/intercom.c /tmp/pgplus-patchwork/intercom.c
+--- a/intercom.c	2026-03-22 21:14:01.298466607 -0400
++++ b/intercom.c	2026-03-22 21:23:47.799413610 -0400
+@@ -28,9 +28,6 @@
+ #include <fcntl.h>
+ #include <time.h>
+ #include <unistd.h>
+-#ifndef BSDISH
+-#include <malloc.h>
+-#endif
+ #include <sys/socket.h>
+ #include <sys/un.h>
+ #include <sys/ioctl.h>
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/intercom_glue.c /tmp/pgplus-patchwork/intercom_glue.c
+--- a/intercom_glue.c	2026-03-22 21:14:01.301466654 -0400
++++ b/intercom_glue.c	2026-03-22 21:23:47.815413850 -0400
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "include/config.h"
++#include <time.h>
+ #ifdef INTERCOM
+ 
+ #include <stdio.h>
+@@ -17,9 +18,6 @@
+ #include <string.h>
+ #include <stdarg.h>
+ #include <sys/time.h>
+-#ifndef BSDISH
+-#include <malloc.h>
+-#endif
+ #include <stdlib.h>
+ #include <ctype.h>
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/items.c /tmp/pgplus-patchwork/items.c
+--- a/items.c	2026-03-22 21:14:01.303466686 -0400
++++ b/items.c	2026-03-22 21:23:47.804413685 -0400
+@@ -7,14 +7,10 @@
+ 
+ #include <ctype.h>
+ #include <string.h>
+-#ifndef BSDISH
+-#include <malloc.h>
+-#endif
+ #include <sys/stat.h>
+ #include <sys/time.h>
+ #include <stdio.h>
+ #include <fcntl.h>
+-#include <memory.h>
+ #include <time.h>
+ #include <unistd.h>
+ #include <stdlib.h>
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/lists.c /tmp/pgplus-patchwork/lists.c
+--- a/lists.c	2026-03-22 21:14:01.306466732 -0400
++++ b/lists.c	2026-03-22 21:23:47.806413715 -0400
+@@ -12,7 +12,6 @@
+ #include <stdlib.h>
+ #endif
+ #include <fcntl.h>
+-#include <memory.h>
+ #include <time.h>
+ #include <stdio.h>
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/mail.c /tmp/pgplus-patchwork/mail.c
+--- a/mail.c	2026-03-22 21:14:01.308466764 -0400
++++ b/mail.c	2026-03-22 21:23:47.818413895 -0400
+@@ -14,12 +14,12 @@
+ #include <unistd.h>
+ #include <string.h>
+ #include <signal.h>
+-#include <memory.h>
+ #include <sys/types.h>
+ #include <sys/time.h>
+ 
+ #include "include/fix.h"
+ #include "include/config.h"
++#include <time.h>
+ #include "include/player.h"
+ #include "include/proto.h"
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/news.c /tmp/pgplus-patchwork/news.c
+--- a/news.c	2026-03-22 21:14:01.312466827 -0400
++++ b/news.c	2026-03-22 21:23:47.821413940 -0400
+@@ -22,7 +22,6 @@
+ #include <fcntl.h>
+ #include <unistd.h>
+ #include <signal.h>
+-#include <memory.h>
+ #include <dirent.h>
+ #include <sys/types.h>
+ #include <sys/stat.h>
+@@ -30,6 +29,7 @@
+ #include <errno.h>
+ 
+ #include "include/config.h"
++#include <time.h>
+ #include "include/player.h"
+ #include "include/proto.h"
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/parse.c /tmp/pgplus-patchwork/parse.c
+--- a/parse.c	2026-03-22 21:14:01.315466874 -0400
++++ b/parse.c	2026-03-22 21:23:47.825413999 -0400
+@@ -10,13 +10,10 @@
+ #include <sys/wait.h>
+ #include <sys/types.h>
+ #include <string.h>
+-#include <memory.h>
+-#ifndef BSDISH
+-#include <malloc.h>
+-#endif
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include "include/config.h"
++#include <time.h>
+ #include "include/player.h"
+ #include "include/fix.h"
+ #include "include/clist.h"
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/plists.c /tmp/pgplus-patchwork/plists.c
+--- a/plists.c	2026-03-22 21:23:25.785083844 -0400
++++ b/plists.c	2026-03-22 21:23:47.784413385 -0400
+@@ -23,7 +23,6 @@
+ #include <fcntl.h>
+ #include <unistd.h>
+ #include <string.h>
+-#include <memory.h>
+ #include <signal.h>
+ #include <setjmp.h>
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/reboot.c /tmp/pgplus-patchwork/reboot.c
+--- a/reboot.c	2026-03-22 21:14:01.318466920 -0400
++++ b/reboot.c	2026-03-22 21:23:47.828414044 -0400
+@@ -27,6 +27,7 @@
+ #include <errno.h>
+ 
+ #include "include/config.h"
++#include <time.h>
+ #include "include/player.h"
+ #include "include/proto.h"
+ 
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/room.c /tmp/pgplus-patchwork/room.c
+--- a/room.c	2026-03-22 21:14:01.323466999 -0400
++++ b/room.c	2026-03-22 21:23:47.786413415 -0400
+@@ -6,7 +6,6 @@
+ 
+ #include <stdlib.h>
+ #include <ctype.h>
+-#include <memory.h>
+ #include <string.h>
+ #include <time.h>
+ #include <stdio.h>
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/socials.c /tmp/pgplus-patchwork/socials.c
+--- a/socials.c	2026-03-22 21:14:01.328467077 -0400
++++ b/socials.c	2026-03-22 21:23:47.831414089 -0400
+@@ -32,6 +32,7 @@
+ #include <errno.h>
+ 
+ #include "include/config.h"
++#include <time.h>
+ #include "include/player.h"
+ #include "include/proto.h"
+ #include "include/socials.h"
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/spodlist.c /tmp/pgplus-patchwork/spodlist.c
+--- a/spodlist.c	2026-03-22 21:14:01.333467156 -0400
++++ b/spodlist.c	2026-03-22 21:23:47.833414119 -0400
+@@ -18,11 +18,9 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+-#ifndef BSDISH
+-#include <malloc.h>
+-#endif
+ 
+ #include "include/config.h"
++#include <time.h>
+ #include "include/player.h"
+ #include "include/fix.h"
+ #include "include/proto.h"
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/talking.c /tmp/pgplus-patchwork/talking.c
+--- a/talking.c	2026-03-22 21:14:01.338467234 -0400
++++ b/talking.c	2026-03-22 21:23:47.788413445 -0400
+@@ -9,7 +9,6 @@
+ #include <errno.h>
+ #include <string.h>
+ #include <stdlib.h>
+-#include <memory.h>
+ #include <unistd.h>
+ 
+ #include "include/config.h"
+diff -ruN '--exclude=*.orig' '--exclude=Makefile' '--exclude=.depend' '--exclude=.Makefile_objects' '--exclude=.files' '--exclude=version.h' '--exclude=root.h' '--exclude=autoconfig.h' '--exclude=.config*' /tmp/pgplus-pre-includes/version.c /tmp/pgplus-patchwork/version.c
+--- a/version.c	2026-03-22 21:14:01.340467265 -0400
++++ b/version.c	2026-03-22 21:23:47.836414164 -0400
+@@ -10,6 +10,7 @@
+ #include <sys/stat.h>
+ 
+ #include "include/config.h"
++#include <time.h>
+ #include "include/player.h"
+ #include "include/proto.h"
+ #include "include/version.h"

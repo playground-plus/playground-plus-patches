@@ -1,0 +1,18 @@
+diff --git a/editor.c b/editor.c
+index 094e18a..941074a 100644
+--- a/editor.c
++++ b/editor.c
+@@ -2263,4 +2263,7 @@ void	ewe_init_editor(void)
+ /* EWE support routine for searching functions - basically find the next in
+    whatever order is required */
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Warray-bounds"
++#pragma GCC diagnostic ignored "-Wstringop-overread"
+ int	ewe_find_next(player *p, int skip_first)
+ {
+@@ -2319,4 +2322,5 @@ int	ewe_find_next(player *p, int skip_first)
+   return 0;
+ }
++#pragma GCC diagnostic pop
+ 
+ 

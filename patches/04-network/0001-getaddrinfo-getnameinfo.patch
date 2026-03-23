@@ -1,0 +1,112 @@
+diff --git a/socket.c b/socket.c
+index ddeef59..4daf797 100644
+--- a/socket.c
++++ b/socket.c
+@@ -390,5 +390,4 @@ void init_socket(int port)
+   char *oldstack;
+   char *hostname;
+-  struct hostent *hp;
+ 
+   oldstack = stack;
+@@ -402,14 +401,20 @@ void init_socket(int port)
+   /* grab the main socket */
+ 
+-  hostname = (char *) MALLOC(101);
+-  bzero((char *) &main_socket, sizeof(struct sockaddr_in));
+-  gethostname(hostname, 100);
+-
+-  hp = gethostbyname(hostname);
+-  if (hp == NULL)
+   {
+-    handle_error("Error: Host machine does not exist!\n");
++    struct addrinfo hints, *res;
++    hostname = (char *) MALLOC(101);
++    memset(&main_socket, 0, sizeof(struct sockaddr_in));
++    gethostname(hostname, 100);
++
++    memset(&hints, 0, sizeof(hints));
++    hints.ai_family = AF_INET;
++    hints.ai_socktype = SOCK_STREAM;
++    if (getaddrinfo(hostname, NULL, &hints, &res) != 0 || !res)
++    {
++      handle_error("Error: Host machine does not exist!\n");
++    }
++    memcpy(&main_socket, res->ai_addr, sizeof(struct sockaddr_in));
++    freeaddrinfo(res);
+   }
+-  main_socket.sin_family = hp->h_addrtype;
+   main_socket.sin_port = htons(port);
+ 
+@@ -571,5 +576,4 @@ void accept_new_connection(void)
+ {
+   struct sockaddr_in incoming;
+-  struct hostent *hp;
+   socklen_t length;
+   int new_socket;
+@@ -611,16 +615,17 @@ void accept_new_connection(void)
+   numerical_address = p->num_addr;
+ #else
+-  hp = gethostbyaddr((char *) &(incoming.sin_addr.s_addr),
+-		     sizeof(incoming.sin_addr.s_addr),
+-		     AF_INET);
+-  if (hp)
+-  {
+-    strncpy(p->inet_addr, hp->h_name, MAX_INET_ADDR - 1);
+-    p->inet_addr[MAX_INET_ADDR - 1] = '\0';
+-  }
+-  else
+   {
+-    strncpy(p->inet_addr, p->num_addr, MAX_INET_ADDR - 1);
+-    p->inet_addr[MAX_INET_ADDR - 1] = '\0';
++    char hostbuf[NI_MAXHOST];
++    if (getnameinfo((struct sockaddr *)&incoming, sizeof(incoming),
++                    hostbuf, sizeof(hostbuf), NULL, 0, 0) == 0)
++    {
++      strncpy(p->inet_addr, hostbuf, MAX_INET_ADDR - 1);
++      p->inet_addr[MAX_INET_ADDR - 1] = '\0';
++    }
++    else
++    {
++      strncpy(p->inet_addr, p->num_addr, MAX_INET_ADDR - 1);
++      p->inet_addr[MAX_INET_ADDR - 1] = '\0';
++    }
+   }
+ #endif
+@@ -1046,13 +1051,14 @@ void set_talker_addy(void)
+ {
+   char buf[160], *ptr;
+-  struct hostent *he;
++  struct addrinfo hints, *res;
+ 
+   gethostname(buf, 159);
+-  he = gethostbyname(buf);
+-  if (!he)
++  memset(&hints, 0, sizeof(hints));
++  hints.ai_family = AF_INET;
++  hints.ai_socktype = SOCK_STREAM;
++  if (getaddrinfo(buf, NULL, &hints, &res) != 0 || !res)
+   {
+-    /* shit ass ouch! */
+-    LOGF("error", "gethostbyname fails, errno %d, %s\n",
+-	 errno, strerror(errno));
++    LOGF("error", "getaddrinfo fails for %s, errno %d, %s\n",
++	 buf, errno, strerror(errno));
+     strncpy(talker_alpha, "Host Name Error", 159);
+     strncpy(talker_ip, "Host Name Error", 39);
+@@ -1062,11 +1068,10 @@ void set_talker_addy(void)
+     strncpy(talker_alpha, ptr, 159);
+   else
+-    strncpy(talker_alpha, he->h_name, 159);
++    getnameinfo(res->ai_addr, res->ai_addrlen,
++                talker_alpha, 160, NULL, 0, 0);
+ 
+-  sprintf(talker_ip, "%d.%d.%d.%d",
+-	  (unsigned char) he->h_addr_list[0][0],
+-	  (unsigned char) he->h_addr_list[0][1],
+-	  (unsigned char) he->h_addr_list[0][2],
+-	  (unsigned char) he->h_addr_list[0][3]);
++  getnameinfo(res->ai_addr, res->ai_addrlen,
++              talker_ip, 40, NULL, 0, NI_NUMERICHOST);
++  freeaddrinfo(res);
+ }
+ 

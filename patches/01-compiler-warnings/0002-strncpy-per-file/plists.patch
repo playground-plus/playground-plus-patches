@@ -1,0 +1,68 @@
+diff --git a/plists.c b/plists.c
+index 4388519..75dbfac 100644
+--- a/plists.c
++++ b/plists.c
+@@ -299,6 +299,8 @@ void extract_player(char *where, int length)
+     sp = (saved_player *) MALLOC(sizeof(saved_player));
+     memset((char *) sp, 0, sizeof(saved_player));
+-    strncpy(sp->lower_name, oldstack, MAX_NAME);
+-    strncpy(player_loading, sp->lower_name, MAX_NAME);
++    strncpy(sp->lower_name, oldstack, MAX_NAME - 1);
++    sp->lower_name[MAX_NAME - 1] = '\0';
++    strncpy(player_loading, sp->lower_name, MAX_NAME - 1);
++    player_loading[MAX_NAME - 1] = '\0';
+     sp->rooms = 0;
+     sp->mail_sent = 0;
+@@ -875,6 +877,8 @@ void save_player(player * p)
+   if (find_player_absolute_quiet(p->lower_name))
+   {
+-    strncpy(sp->last_host, p->inet_addr, MAX_INET_ADDR - 2);
+-    strncpy(sp->email, p->email, MAX_EMAIL - 3);
++    strncpy(sp->last_host, p->inet_addr, MAX_INET_ADDR - 1);
++    sp->last_host[MAX_INET_ADDR - 1] = '\0';
++    strncpy(sp->email, p->email, MAX_EMAIL - 1);
++    sp->email[MAX_EMAIL - 1] = '\0';
+     sp->last_on = time(0);
+   }
+@@ -1138,5 +1142,6 @@ int restore_player_title(player * p, char *name, char *title)
+ 
+   strncpy(p->enter_msg, get_pdefaults_msg("enter_msg"), MAX_ENTER_MSG - 1);
+-  strncpy(p->colorset, get_pdefaults_msg("colorset"), 10);
++  strncpy(p->colorset, get_pdefaults_msg("colorset"), 9);
++  p->colorset[9] = '\0';
+ 
+   p->max_rooms = atoi(get_pdefaults_msg("max_rooms"));
+@@ -1782,7 +1787,10 @@ void link_to_program(player * p)
+ 	p->fd = holder;
+ 	strncpy(search->inet_addr, p->inet_addr, MAX_INET_ADDR - 1);
++	search->inet_addr[MAX_INET_ADDR - 1] = '\0';
+ 	strncpy(search->num_addr, p->num_addr, MAX_INET_ADDR - 1);
++	search->num_addr[MAX_INET_ADDR - 1] = '\0';
+ #ifdef IDENT
+ 	strncpy(search->remote_user, p->remote_user, MAX_REMOTE_USER - 1);
++	search->remote_user[MAX_REMOTE_USER - 1] = '\0';
+         search->ident_id = p->ident_id;
+         p->ident_id = 0;
+@@ -3365,5 +3373,6 @@ void xref_player_email(player * p, char *str)
+ 	    break;
+ 	  default:
+-	    strncpy(email, scanlist->email, MAX_EMAIL - 3);
++	    strncpy(email, scanlist->email, MAX_EMAIL - 1);
++	    email[MAX_EMAIL - 1] = '\0';
+ 	    lower_case(email);
+ 	    if (scanlist->email[0] && strstr(email, str))
+@@ -3411,5 +3420,6 @@ void xref_player_site(player * p, char *str)
+ 	    break;
+ 	  default:
+-	    strncpy(lasthost, scanlist->last_host, MAX_INET_ADDR - 3);
++	    strncpy(lasthost, scanlist->last_host, MAX_INET_ADDR - 1);
++	    lasthost[MAX_INET_ADDR - 1] = '\0';
+ 	    lower_case(lasthost);
+ 	    if (scanlist->last_host[0] && strstr(lasthost, str))
+@@ -3843,5 +3853,5 @@ void master_search(player * p, char *str, search_type * st)
+ 	}
+ 	memset(&dummy, 0, sizeof(player));
+-	strncpy(dummy.lower_name, scan->lower_name, MAX_NAME - 1);
++	snprintf(dummy.lower_name, MAX_NAME, "%s", scan->lower_name);
+ 	dummy.fd = p->fd;
+ 	if (!load_player(&dummy))

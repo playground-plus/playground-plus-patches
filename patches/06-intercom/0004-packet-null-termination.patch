@@ -1,0 +1,42 @@
+diff --git a/intercom.c b/intercom.c
+index c590cab..d92d21b 100644
+--- a/intercom.c
++++ b/intercom.c
+@@ -2040,12 +2040,14 @@ static void parse_remote_talker_input (talker_list * remote_talker, int validate
+ 
+   this_packet = remote_talker->packet_anchor;
+-  strcpy (oldstack, this_packet->data);
+-  stack = strchr (oldstack, 0);
++  this_packet->data[this_packet->length] = '\0';
++  memcpy(oldstack, this_packet->data, this_packet->length + 1);
++  stack = oldstack + this_packet->length;
+ 
+   while (this_packet->next)
+   {
+     this_packet = this_packet->next;
+-      strcpy (stack, this_packet->data);
+-      stack = strchr (stack, 0);
++    this_packet->data[this_packet->length] = '\0';
++    memcpy(stack, this_packet->data, this_packet->length + 1);
++    stack += this_packet->length;
+   }
+   stack++;
+@@ -4707,12 +4709,14 @@ static void parse_talker_input (void)
+ 
+   this_packet = talker_packet_anchor;
+-  strcpy (oldstack, this_packet->data);
+-  stack = strchr (oldstack, 0);
++  this_packet->data[this_packet->length] = '\0';
++  memcpy(oldstack, this_packet->data, this_packet->length + 1);
++  stack = oldstack + this_packet->length;
+ 
+   while (this_packet->next)
+   {
+     this_packet = this_packet->next;
+-      strcpy (stack, this_packet->data);
+-      stack = strchr (stack, 0);
++    this_packet->data[this_packet->length] = '\0';
++    memcpy(stack, this_packet->data, this_packet->length + 1);
++    stack += this_packet->length;
+   }
+   stack++;

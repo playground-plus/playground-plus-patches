@@ -1,0 +1,93 @@
+diff --git a/intercom.c b/intercom.c
+index dfaf800..c590cab 100644
+--- a/intercom.c
++++ b/intercom.c
+@@ -2214,5 +2214,5 @@ static int create_main_intercom_socket (const char *path)
+   }
+   sa.sun_family = AF_UNIX;
+-  strcpy (sa.sun_path, path);
++  snprintf (sa.sun_path, sizeof (sa.sun_path), "%s", path);
+ 
+   if (bind (unix_fd, (struct sockaddr *) &sa, sizeof (sa)) < 0)
+@@ -2268,5 +2268,5 @@ void send_to_talker (const char *fmt,...)
+   }
+   va_start (varlist, fmt);
+-  vsprintf (stack, fmt, varlist);
++  vsnprintf (stack, INTERCOM_STACK, fmt, varlist);
+   va_end (varlist);
+ 
+@@ -2319,5 +2319,5 @@ int tell_remote_talker (talker_list * remote_talker, const char *fmt,...)
+ 
+   va_start (varlist, fmt);
+-  vsprintf (oldstack, fmt, varlist);
++  vsnprintf (oldstack, INTERCOM_STACK, fmt, varlist);
+   va_end (varlist);
+ 
+@@ -2327,5 +2327,5 @@ int tell_remote_talker (talker_list * remote_talker, const char *fmt,...)
+ 
+   ptr = oldstack;
+-  while (*ptr && (strchr (ptr, 0) - ptr) >= MAX_PACKET)
++  while (*ptr && strlen (ptr) >= MAX_PACKET)
+   {
+     remote_talker->net_stats.chars_out += MAX_PACKET;
+@@ -2340,9 +2340,10 @@ int tell_remote_talker (talker_list * remote_talker, const char *fmt,...)
+   if (*ptr)
+   {
+-      remote_talker->net_stats.chars_out += (strchr (ptr, 0) - ptr);
++    size_t remaining = strlen (ptr);
++      remote_talker->net_stats.chars_out += remaining;
+     remote_talker->net_stats.packets_out++;
+-      total_net.chars_out += (strchr (ptr, 0) - ptr);
++      total_net.chars_out += remaining;
+     total_net.packets_out++;
+-      if (write (remote_talker->fd, ptr, (strchr (ptr, 0) - ptr)) == -1)
++      if (write (remote_talker->fd, ptr, remaining) == -1)
+       fail = 1;
+   }
+@@ -2640,5 +2641,5 @@ void tell_personal_inc_ref (job_list * this_job, const char *fmt,...)
+ 
+   va_start (varlist, fmt);
+-  vsprintf (stack, fmt, varlist);
++  vsnprintf (stack, INTERCOM_STACK, fmt, varlist);
+   va_end (varlist);
+ 
+@@ -2677,5 +2678,5 @@ void tell_personal (const char *fmt,...)
+ 
+   va_start (varlist, fmt);
+-  vsprintf (stack, fmt, varlist);
++  vsnprintf (stack, INTERCOM_STACK, fmt, varlist);
+   va_end (varlist);
+ 
+@@ -3200,5 +3201,6 @@ char *set_name (char *str)
+   {
+     *ptr++ = '\0';
+-      strcpy (current_name, str);
++      strncpy (current_name, str, sizeof (current_name) - 1);
++      current_name[sizeof (current_name) - 1] = '\0';
+     return ptr;
+   }
+@@ -5106,5 +5108,5 @@ extern int main (int argc, char **argv)
+     }
+     timeout.tv_sec = 0;
+-    timeout.tv_usec = (1000000 / TIMER_CLICK);
++    timeout.tv_usec = (long)((TIMER_CLICK) > 0 ? (1000000 / (TIMER_CLICK)) : 200000);
+ 
+       if (select (FD_SETSIZE, &fd_list, &connect_list, 0, &timeout) > 0)
+diff --git a/intercom_glue.c b/intercom_glue.c
+index 51f755c..162f400 100644
+--- a/intercom_glue.c
++++ b/intercom_glue.c
+@@ -193,5 +193,5 @@ int establish_intercom_server ()
+   }
+   sa.sun_family = AF_UNIX;
+-  strcpy (sa.sun_path, INTERCOM_SOCKET);
++  snprintf (sa.sun_path, sizeof (sa.sun_path), "%s", INTERCOM_SOCKET);
+ 
+   if (connect (this_fd, (struct sockaddr *) &sa, sizeof (sa)) < 0)
+@@ -218,5 +218,5 @@ void send_to_intercom (player * p, const char *fmt,...)
+   }
+   va_start (varlist, fmt);
+-  vsprintf (stack, fmt, varlist);
++  vsnprintf (stack, STACK_SIZE, fmt, varlist);
+   va_end (varlist);
+ 

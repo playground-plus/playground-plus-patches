@@ -1,0 +1,21 @@
+diff --git a/configure/Makefile.template b/configure/Makefile.template
+--- a/configure/Makefile.template
++++ b/configure/Makefile.template
+@@ -112,7 +112,7 @@
+ CFLAGS	= -g3 -ggdb -Wall -Winline -Wshadow -Wstrict-prototypes -Wpointer-arith -Wcast-qual -Wcast-align -Wnested-externs -Wno-cast-align
+ LDFLAGS	= -g
+ ifdef USE_LIBG
+-LIBS	= -Wl,-qmagic
++LIBS	=
+ CFLAGS	+= -DDEBUGGING -ggdb
+ endif
+ ifdef VERBOSE_MODE
+@@ -124,7 +124,7 @@
+ LDFLAGS	=
+ endif
+
+-CFLAGS	+= -Wno-pointer-arith $(OS_SPECIFIC_CFLAGS) -DTALKER_EXEC=\"$(TALKER)\" *MF_OTHER_CFLAGS*
++CFLAGS	+= -Wno-pointer-arith -fcommon $(OS_SPECIFIC_CFLAGS) -DTALKER_EXEC=\"$(TALKER)\" *MF_OTHER_CFLAGS*
+ LIBS	+= $(OS_SPECIFIC_LIBS)
+
+ #

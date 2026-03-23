@@ -1,0 +1,20 @@
+diff --git a/include/config.h b/include/config.h
+index 107bff0..05712d7 100644
+--- a/include/config.h
++++ b/include/config.h
+@@ -88,3 +88,3 @@
+ */
+ 
+-#define PG_VERSION "1.0.11"
++#define PG_VERSION "2026.1.0"
+diff --git a/include/intercom.h b/include/intercom.h
+index 03983df..c93164a 100644
+--- a/include/intercom.h
++++ b/include/intercom.h
+@@ -12,5 +12,5 @@
+ #endif
+ 
+-#define INTERCOM_VERSION "1.1.6"
++#define INTERCOM_VERSION "1.2.0"
+ #define INTERCOM_STACK 20480
+ 

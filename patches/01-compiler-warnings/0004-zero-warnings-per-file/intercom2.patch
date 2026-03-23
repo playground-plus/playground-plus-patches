@@ -1,0 +1,136 @@
+diff --git a/intercom2.c b/intercom2.c
+index 1777f58..06f0d57 100644
+--- a/intercom2.c
++++ b/intercom2.c
+@@ -17,8 +17,10 @@
+ 
+ static void parse_in_user_ichan_say_command(talker_list * remote_talker, char *str)
+-{     
++{
+   char *name, *msg = 0, *ptr, *oldstack;
++  char tmp_name[MAX_NAME + 1];
++  char tmp_msg[MAX_PACKET + 1];
+   const char *method;
+-    
++
+   name = str;
+   if (name && *name)
+@@ -27,14 +29,14 @@ static void parse_in_user_ichan_say_command(talker_list * remote_talker, char *s
+     if (msg)
+       *msg++ = 0;
+-  }   
+-  if (!name || !*name || !msg || !*msg) 
++  }
++  if (!name || !*name || !msg || !*msg)
+   {
+-    log("intercom", "Invalid string in parse_in_user_ichan_say_command");
+-    return;  
++    icom_log("intercom", "Invalid string in parse_in_user_ichan_say_command");
++    return;
+   }
+   oldstack = stack;
+ 
+   ptr = (strchr(msg, 0)) - 1;
+-      
++
+   switch (*ptr)
+   {
+@@ -47,8 +49,12 @@ static void parse_in_user_ichan_say_command(talker_list * remote_talker, char *s
+     default:
+       method = "says";
+-      break;   
++      break;
+   }
+-    
+-  sprintf(oldstack, "%s@%s %s '%s'", name, remote_talker->abbr, method, msg);
++
++  strncpy(tmp_name, name, sizeof(tmp_name) - 1);
++  tmp_name[sizeof(tmp_name) - 1] = 0;
++  strncpy(tmp_msg, msg, sizeof(tmp_msg) - 1);
++  tmp_msg[sizeof(tmp_msg) - 1] = 0;
++  sprintf(oldstack, "%s@%s %s '%s'", tmp_name, remote_talker->abbr, method, tmp_msg);
+   stack = end_string(oldstack);
+     
+@@ -63,4 +69,6 @@ static void parse_in_user_ichan_emote_command(talker_list * remote_talker, char
+ {
+   char *name, *msg = 0, *oldstack;
++  char tmp_name[MAX_NAME + 1];
++  char tmp_msg[MAX_PACKET + 1];
+ 
+   name = str;
+@@ -73,13 +81,17 @@ static void parse_in_user_ichan_emote_command(talker_list * remote_talker, char
+   if (!name || !*name || !msg || !*msg)
+   {
+-    log("intercom", "Invalid string in parse_in_user_ichan_emote_command");
++    icom_log("intercom", "Invalid string in parse_in_user_ichan_emote_command");
+     return;
+   }
+   oldstack = stack;
+ 
+-  if (*msg == '\'')
+-    sprintf(oldstack, "%s@%s%s", name, remote_talker->abbr, msg);
++  strncpy(tmp_name, name, sizeof(tmp_name) - 1);
++  tmp_name[sizeof(tmp_name) - 1] = 0;
++  strncpy(tmp_msg, msg, sizeof(tmp_msg) - 1);
++  tmp_msg[sizeof(tmp_msg) - 1] = 0;
++  if (tmp_msg[0] == '\'')
++    sprintf(oldstack, "%s@%s%s", tmp_name, remote_talker->abbr, tmp_msg);
+   else
+-    sprintf(oldstack, "%s@%s %s", name, remote_talker->abbr, msg);
++    sprintf(oldstack, "%s@%s %s", tmp_name, remote_talker->abbr, tmp_msg);
+ 
+   stack = end_string(oldstack);
+@@ -95,4 +107,6 @@ static void parse_in_user_ichan_action_command(talker_list * remote_talker, char
+ {
+   char *name, *msg = 0, *oldstack;
++  char tmp_name[MAX_NAME + 1];
++  char tmp_msg[MAX_PACKET + 1];
+ 
+   name = str;
+@@ -105,7 +119,11 @@ static void parse_in_user_ichan_action_command(talker_list * remote_talker, char
+   if (!name || !*name || !msg || !*msg)
+   {
+-    log("intercom", "Invalid string in parse_in_user_ichan_action_command");
++    icom_log("intercom", "Invalid string in parse_in_user_ichan_action_command");
+     return;
+   }
++  strncpy(tmp_name, name, sizeof(tmp_name) - 1);
++  tmp_name[sizeof(tmp_name) - 1] = 0;
++  strncpy(tmp_msg, msg, sizeof(tmp_msg) - 1);
++  tmp_msg[sizeof(tmp_msg) - 1] = 0;
+   oldstack = stack;
+ 
+@@ -113,13 +131,13 @@ static void parse_in_user_ichan_action_command(talker_list * remote_talker, char
+      for them to stay consistent on every talker */
+ 
+-  if (!strcmp(msg, "join"))
+-    sprintf(stack, "++ %s@%s joins the channel ++", name, remote_talker->abbr);
+-  else if (!strcmp(msg, "leave"))
+-    sprintf(stack, "-- %s@%s leaves the channel --", name, remote_talker->abbr);
++  if (!strcmp(tmp_msg, "join"))
++    sprintf(stack, "++ %s@%s joins the channel ++", tmp_name, remote_talker->abbr);
++  else if (!strcmp(tmp_msg, "leave"))
++    sprintf(stack, "-- %s@%s leaves the channel --", tmp_name, remote_talker->abbr);
+   else
+   {
+-    sprintf(stack, "Illegal ichan action '%s' received from %s at '%s'", msg, name, remote_talker->name);
++    sprintf(stack, "Illegal ichan action '%s' received from %s at '%s'", tmp_msg, tmp_name, remote_talker->name);
+     stack = end_string(stack);
+-    log("intercom", oldstack);
++    icom_log("intercom", oldstack);
+     stack = oldstack;
+     return;
+@@ -158,5 +176,5 @@ static void return_ichan_who(talker_list * remote_talker, char *str)
+   if (!user_list || !*user_list || !*count_str || !job_str || !*job_str)
+   {
+-    log("intercom", "Bad string in return_ichan_who");
++    icom_log("intercom", "Bad string in return_ichan_who");
+     return;
+   }
+@@ -220,5 +238,5 @@ static void reply_ichan_list_global(char *str)
+   if (!job_str || !*job_str || !msg || !*msg)
+   {
+-    log("intercom", "Invalid message sent to reply_ichan_list_global");
++    icom_log("intercom", "Invalid message sent to reply_ichan_list_global");
+     return;
+   }

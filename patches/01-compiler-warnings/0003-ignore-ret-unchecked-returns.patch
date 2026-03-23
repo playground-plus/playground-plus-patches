@@ -1,0 +1,296 @@
+diff --git a/admin.c b/admin.c
+index 51bf58e..6144e15 100644
+--- a/admin.c
++++ b/admin.c
+@@ -3733,5 +3733,5 @@ void kill_angel(player * p, char *str)
+   }
+ 
+-  fscanf(fp, "%d", &pid);
++  IGNORE_RET(fscanf(fp, "%d", &pid));
+   fclose(fp);
+ 
+diff --git a/angel.c b/angel.c
+index d394305..d50afbc 100644
+--- a/angel.c
++++ b/angel.c
+@@ -113,5 +113,5 @@ void pg_log(char *filename, char *string)
+   if (!no_tty)
+     printf("%s", stack);
+-  write(fd, stack, strlen(stack));
++  IGNORE_RET(write(fd, stack, strlen(stack)));
+   close(fd);
+ }
+@@ -400,5 +400,5 @@ int main(int argc, char *argv[])
+ 		for (; length; length--)
+ 		{
+-		  read(alive_fd, &dummy, 1);
++		  IGNORE_RET(read(alive_fd, &dummy, 1));
+ 		}
+ 	      }
+diff --git a/commands.c b/commands.c
+index d57881d..cafed05 100644
+--- a/commands.c
++++ b/commands.c
+@@ -2064,5 +2064,5 @@ int set_players_email(player * p, char *str)
+ 
+     stack = end_string(stack);
+-    system(oldstack);
++    IGNORE_RET(system(oldstack));
+     stack = oldstack;
+     tell_player(p, " (which is being checked now)\n");
+diff --git a/glue.c b/glue.c
+index b435939..2bba314 100644
+--- a/glue.c
++++ b/glue.c
+@@ -967,5 +967,5 @@ void pg_log(char *filename, char *string)
+     {
+       lseek(fd, 0, SEEK_SET);	/* put file ptr back to beginning of file */
+-      read(fd, stack, length);	/* read it into stack */
++      IGNORE_RET(read(fd, stack, length));	/* read it into stack */
+       close(fd);		/* close it */
+       fd = open(path, (O_WRONLY | O_CREAT | O_TRUNC),
+@@ -982,5 +982,5 @@ void pg_log(char *filename, char *string)
+       {
+ 	stack++;		/* advance past newline */
+-	write(fd, stack, strlen(stack));
++	IGNORE_RET(write(fd, stack, strlen(stack)));
+       }
+       stack = oldstack;
+@@ -989,5 +989,5 @@ void pg_log(char *filename, char *string)
+   if (!(sys_flags & NO_PRINT_LOG))
+     printf("%s", stack);
+-  write(fd, stack, strlen(stack));
++  IGNORE_RET(write(fd, stack, strlen(stack)));
+   close(fd);
+ 
+@@ -1041,5 +1041,5 @@ void banlog(char *f, char *string)
+   if (!(sys_flags & NO_PRINT_LOG))
+     printf("%s", stack);
+-  write(fd, stack, strlen(stack));
++  IGNORE_RET(write(fd, stack, strlen(stack)));
+   close(fd);
+ }
+@@ -1848,5 +1848,5 @@ void do_backup(player * p, char *str)
+   strcpy(stack, ROOT "bin/backup.code");
+   stack = end_string(stack);
+-  system(oldstack);
++  IGNORE_RET(system(oldstack));
+   stack = oldstack;
+ 
+diff --git a/ident_client.c b/ident_client.c
+index 8375e06..2465604 100644
+--- a/ident_client.c
++++ b/ident_client.c
+@@ -170,8 +170,8 @@ int init_ident_server(void)
+ 			close(IDENT_CLIENT_WRITE);
+ 			close(0);
+-			dup(IDENT_SERVER_READ);
++			IGNORE_RET(dup(IDENT_SERVER_READ));
+ 			close(IDENT_SERVER_READ);
+ 			close(1);
+-			dup(IDENT_SERVER_WRITE);
++			IGNORE_RET(dup(IDENT_SERVER_WRITE));
+ 			close(IDENT_SERVER_WRITE);
+ 			execlp("bin/ident_server", namebuffer, (char *)NULL);
+diff --git a/ident_server.c b/ident_server.c
+index 4b6fb3b..db47bb8 100644
+--- a/ident_server.c
++++ b/ident_server.c
+@@ -135,5 +135,5 @@ int main(int argc, char *argv[])
+ 
+ 	/* First things first, let the client know we're alive */
+-	write(1, IDENT_SERVER_CONNECT_MSG, strlen(IDENT_SERVER_CONNECT_MSG));
++	IGNORE_RET(write(1, IDENT_SERVER_CONNECT_MSG, strlen(IDENT_SERVER_CONNECT_MSG)));
+ 
+ 	/* Need this to keep in sync with the client side
+@@ -732,5 +732,5 @@ void process_result(int slot)
+ 	*t = '\0';
+ 	/* Now actually send the reply to the client */
+-	write(1, scratch, (t - scratch));
++	IGNORE_RET(write(1, scratch, (t - scratch)));
+ #if defined(DEBUG_IDENT)
+ 	logid("ident_ids", "SERVER: slot %d, ident_id %d, reply '%s'",
+diff --git a/include/config.h b/include/config.h
+index cd0a367..107bff0 100644
+--- a/include/config.h
++++ b/include/config.h
+@@ -41,4 +41,8 @@
+ #define FREE(x) free(x)
+ 
++/* Suppress warn_unused_result for calls where we intentionally ignore the
++   return value. (void) cast alone doesn't work with GCC's attribute. */
++#define IGNORE_RET(x) do { if (x) {} } while(0)
++
+ /* These defines shouldn't need to be modified - however if you do be
+    _very_ careful! */
+diff --git a/intercom.c b/intercom.c
+index bf47e66..24fdeb1 100644
+--- a/intercom.c
++++ b/intercom.c
+@@ -179,5 +179,5 @@ static void log (const char *filename, const char *string)
+   }
+   sprintf (stack, "%s - %s\n", sys_time (time (NULL)), string);
+-  write (fd, stack, strlen (stack));
++  IGNORE_RET(write(fd, stack, strlen(stack)));
+   close (fd);
+ 
+@@ -3119,5 +3119,5 @@ static void read_talker_database (void)
+     {
+       buffer[0] = '\0';
+-	  fgets (buffer, 254, fp);
++	  IGNORE_RET(fgets(buffer, 254, fp));
+ 	  ptr = strchr (buffer, '\n');
+       if (ptr)
+@@ -4867,5 +4867,5 @@ static void getDynamicHost (void)
+     {
+       hostname[0] = 0;
+-      fgets (hostname, 254, fp);
++      IGNORE_RET(fgets(hostname, 254, fp));
+       if (hostname[0])
+ 	{
+diff --git a/intercom_glue.c b/intercom_glue.c
+index c8e7502..51f755c 100644
+--- a/intercom_glue.c
++++ b/intercom_glue.c
+@@ -77,5 +77,5 @@ static void setup_namebans (void)
+   {
+     *stack = 0;
+-      fgets (stack, MAX_NAME + 3, fp);
++      IGNORE_RET(fgets (stack, MAX_NAME + 3, fp));
+ 
+     if (*stack)
+@@ -232,5 +232,5 @@ void send_to_intercom (player * p, const char *fmt,...)
+ 
+   if (intercom_fd > 0)
+-    write (intercom_fd, oldstack, strlen (oldstack));
++    IGNORE_RET(write (intercom_fd, oldstack, strlen (oldstack)));
+ 
+   stack = oldstack;
+diff --git a/news.c b/news.c
+index 9b1ba70..0de26fe 100644
+--- a/news.c
++++ b/news.c
+@@ -120,5 +120,5 @@ void sync_news(newsgroup * group, news_header * nh, char *body)
+       return;
+     }
+-    write(fd, body, strlen(body));
++    IGNORE_RET(write(fd, body, strlen(body)));
+     close(fd);
+   }
+@@ -168,5 +168,5 @@ void sync_group_news_headers(newsgroup * group)
+   }
+ 
+-  write(fd, oldstack, strlen(oldstack));
++  IGNORE_RET(write(fd, oldstack, strlen(oldstack)));
+   close(fd);
+   stack = oldstack;
+@@ -212,5 +212,5 @@ news_header *load_news_header(newsgroup * group, char *fname)
+     return (news_header *) NULL;
+   }
+-  fread(nh, sizeof(news_header), 1, ni);
++  IGNORE_RET(fread(nh, sizeof(news_header), 1, ni));
+   fclose(ni);
+ 
+@@ -569,5 +569,5 @@ void save_str_public(char *filename, char *str)
+     return;
+   }
+-  write(fd, str, strlen(str));
++  IGNORE_RET(write(fd, str, strlen(str)));
+   /* make sure we get the right privs ..no matter whut umask */
+   fchmod(fd, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+diff --git a/reboot.c b/reboot.c
+index 4d04f9f..2d1bd13 100644
+--- a/reboot.c
++++ b/reboot.c
+@@ -126,5 +126,5 @@ int build_loggedin_players_list(void)
+     return -1;
+   }
+-  write(fd, oldstack, strlen(oldstack));
++  IGNORE_RET(write(fd, oldstack, strlen(oldstack)));
+   close(fd);
+   stack = oldstack;
+@@ -453,5 +453,5 @@ int retrieve_sysinfo(void)
+     return -1;
+   }
+-  fread((void *) &tsi, sizeof(talker_system_info), 1, f);
++  IGNORE_RET(fread((void *) &tsi, sizeof(talker_system_info), 1, f));
+   fclose(f);
+ 
+@@ -561,5 +561,5 @@ void retrieve_players(void)
+     else
+     {
+-      fread((void *) &spanky, sizeof(player), 1, pf);
++      IGNORE_RET(fread((void *) &spanky, sizeof(player), 1, pf));
+       fclose(pf);
+       reattach_player(&spanky);
+@@ -583,5 +583,5 @@ int possibly_reboot(void)
+ 
+   memset(r, 0, 16);
+-  fgets(r, 15, f);
++  IGNORE_RET(fgets(r, 15, f));
+   if (getpid() != atoi(r))
+     return 0;
+@@ -601,5 +601,5 @@ int possibly_reboot(void)
+ #endif
+ 
+-  system("rm -f " REBOOTING_DIR "/*");
++  IGNORE_RET(system("rm -f " REBOOTING_DIR "/*"));
+ 
+   if (sys_flags & PANIC)
+diff --git a/socket.c b/socket.c
+index f3e8631..ddeef59 100644
+--- a/socket.c
++++ b/socket.c
+@@ -128,5 +128,5 @@ void lscripto(char *filename, char *string, int len)
+     }
+ 
+-  write(fd, oldstack, len);
++  IGNORE_RET(write(fd, oldstack, len));
+   close(fd);
+   stack = oldstack;
+@@ -598,5 +598,5 @@ void accept_new_connection(void)
+   if (current_players >= max_players)
+   {
+-    write(new_socket, full_msg.where, full_msg.length);
++    IGNORE_RET(write(new_socket, full_msg.where, full_msg.length));
+     out_current += full_msg.length;
+     out_pack_current++;
+@@ -643,5 +643,5 @@ void accept_new_connection(void)
+   if (do_banish(p))
+   {
+-    write(new_socket, banish_msg.where, banish_msg.length);
++    IGNORE_RET(write(new_socket, banish_msg.where, banish_msg.length));
+     out_current += banish_msg.length;
+     out_pack_current++;
+@@ -651,5 +651,5 @@ void accept_new_connection(void)
+   if (time(0) < splat_timeout && no1 == splat1 && no2 == splat2)
+   {
+-    write(new_socket, splat_msg.where, splat_msg.length);
++    IGNORE_RET(write(new_socket, splat_msg.where, splat_msg.length));
+     out_current += banish_msg.length;
+     out_pack_current++;
+@@ -1201,5 +1201,5 @@ void ping(player * p, char *str)
+   *stack++ = '\0';
+ 
+-  write(p->fd, oldstack, strlen(oldstack));
++  IGNORE_RET(write(p->fd, oldstack, strlen(oldstack)));
+   stack = oldstack;
+ 
+diff --git a/version.c b/version.c
+index 4d7587b..a19b5d8 100644
+--- a/version.c
++++ b/version.c
+@@ -231,5 +231,5 @@ void netstat(player * p, char *str)
+   if (fp)
+   {
+-    fscanf(fp, "%d", &pid1);
++    IGNORE_RET(fscanf(fp, "%d", &pid1));
+     fclose(fp);
+     stack += sprintf(stack, "%d (talk server)", pid1);
+@@ -242,5 +242,5 @@ void netstat(player * p, char *str)
+   if (fp)
+   {
+-    fscanf(fp, "%d", &pid2);
++    IGNORE_RET(fscanf(fp, "%d", &pid2));
+     fclose(fp);
+     if (pid1 != -1)

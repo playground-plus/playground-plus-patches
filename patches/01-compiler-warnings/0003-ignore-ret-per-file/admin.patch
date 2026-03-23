@@ -1,0 +1,11 @@
+diff --git a/admin.c b/admin.c
+index 51bf58e..6144e15 100644
+--- a/admin.c
++++ b/admin.c
+@@ -3733,5 +3733,5 @@ void kill_angel(player * p, char *str)
+   }
+ 
+-  fscanf(fp, "%d", &pid);
++  IGNORE_RET(fscanf(fp, "%d", &pid));
+   fclose(fp);
+ 

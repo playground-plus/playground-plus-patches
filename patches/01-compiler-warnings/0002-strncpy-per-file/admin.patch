@@ -1,0 +1,31 @@
+diff --git a/admin.c b/admin.c
+index 7c9e273..51bf58e 100644
+--- a/admin.c
++++ b/admin.c
+@@ -2997,6 +2997,8 @@ void marry(player * p, char *str)
+   p3->system_flags |= MARRIED;
+   LOGF("marry", "%s married %s and %s", p->name, p2->name, p3->name);
+-  strncpy(p2->married_to, p3->name, MAX_NAME - 3);
+-  strncpy(p3->married_to, p2->name, MAX_NAME - 3);
++  strncpy(p2->married_to, p3->name, MAX_NAME - 1);
++  p2->married_to[MAX_NAME - 1] = '\0';
++  strncpy(p3->married_to, p2->name, MAX_NAME - 1);
++  p3->married_to[MAX_NAME - 1] = '\0';
+   save_player(p2);
+   save_player(p3);
+@@ -3197,5 +3199,6 @@ void net_propose(player * p, char *str)
+ 
+   TELLPLAYER(p, " You get on your knees and propose to %s ...\n", q->name);
+-  strncpy(p->married_to, q->name, MAX_NAME - 3);
++  strncpy(p->married_to, q->name, MAX_NAME - 1);
++  p->married_to[MAX_NAME - 1] = '\0';
+   q->flags |= WAITING_ENGAGE;
+   p->flags |= WAITING_ENGAGE;
+@@ -3251,5 +3254,6 @@ void acc_engage(player * p, char *str)
+     p->system_flags |= ENGAGED;
+     q->system_flags |= ENGAGED;
+-    strncpy(p->married_to, q->name, MAX_NAME - 3);
++    strncpy(p->married_to, q->name, MAX_NAME - 1);
++    p->married_to[MAX_NAME - 1] = '\0';
+     TELLPLAYER(q, "\n %s whispers 'yes, I will marry you!'\n You are now net.engaged to %s.\n", p->name, p->name);
+     TELLPLAYER(p, " You are now net.engaged to %s.\n", q->name);

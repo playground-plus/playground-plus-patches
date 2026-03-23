@@ -1,0 +1,39 @@
+diff --git a/reboot.c b/reboot.c
+index 4d04f9f..2d1bd13 100644
+--- a/reboot.c
++++ b/reboot.c
+@@ -126,5 +126,5 @@ int build_loggedin_players_list(void)
+     return -1;
+   }
+-  write(fd, oldstack, strlen(oldstack));
++  IGNORE_RET(write(fd, oldstack, strlen(oldstack)));
+   close(fd);
+   stack = oldstack;
+@@ -453,5 +453,5 @@ int retrieve_sysinfo(void)
+     return -1;
+   }
+-  fread((void *) &tsi, sizeof(talker_system_info), 1, f);
++  IGNORE_RET(fread((void *) &tsi, sizeof(talker_system_info), 1, f));
+   fclose(f);
+ 
+@@ -561,5 +561,5 @@ void retrieve_players(void)
+     else
+     {
+-      fread((void *) &spanky, sizeof(player), 1, pf);
++      IGNORE_RET(fread((void *) &spanky, sizeof(player), 1, pf));
+       fclose(pf);
+       reattach_player(&spanky);
+@@ -583,5 +583,5 @@ int possibly_reboot(void)
+ 
+   memset(r, 0, 16);
+-  fgets(r, 15, f);
++  IGNORE_RET(fgets(r, 15, f));
+   if (getpid() != atoi(r))
+     return 0;
+@@ -601,5 +601,5 @@ int possibly_reboot(void)
+ #endif
+ 
+-  system("rm -f " REBOOTING_DIR "/*");
++  IGNORE_RET(system("rm -f " REBOOTING_DIR "/*"));
+ 
+   if (sys_flags & PANIC)

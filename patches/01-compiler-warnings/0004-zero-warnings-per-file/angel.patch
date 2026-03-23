@@ -1,0 +1,16 @@
+diff --git a/angel.c b/angel.c
+index d50afbc..26aa184 100644
+--- a/angel.c
++++ b/angel.c
+@@ -463,8 +463,10 @@ file load_file(char *filename)
+   }
+   f.length = lseek(d, 0, SEEK_END);
++  if (f.length < 0)
++    f.length = 0;
+   lseek(d, 0, SEEK_SET);
+   f.where = (char *) MALLOC(f.length + 1);
+   memset(f.where, 0, f.length + 1);
+-  if (read(d, f.where, f.length) < 0)
++  if (f.length > 0 && read(d, f.where, f.length) < 0)
+   {
+     sprintf(oldstack, "Angel error reading file:%s", filename);

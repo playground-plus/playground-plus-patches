@@ -1,0 +1,18 @@
+diff --git a/intercom_glue.c b/intercom_glue.c
+index c8e7502..51f755c 100644
+--- a/intercom_glue.c
++++ b/intercom_glue.c
+@@ -77,5 +77,5 @@ static void setup_namebans (void)
+   {
+     *stack = 0;
+-      fgets (stack, MAX_NAME + 3, fp);
++      IGNORE_RET(fgets (stack, MAX_NAME + 3, fp));
+ 
+     if (*stack)
+@@ -232,5 +232,5 @@ void send_to_intercom (player * p, const char *fmt,...)
+ 
+   if (intercom_fd > 0)
+-    write (intercom_fd, oldstack, strlen (oldstack));
++    IGNORE_RET(write (intercom_fd, oldstack, strlen (oldstack)));
+ 
+   stack = oldstack;

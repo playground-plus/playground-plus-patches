@@ -1,0 +1,71 @@
+# PG+ 2026 Patch Series
+# Apply in order with: patch -p1 < patchfile
+# Run from your PG+ src/ directory
+#
+# Within a category, patches MUST be applied in order.
+# All categories should be applied in the order listed below.
+#
+# Per-file sub-patches are provided for large patches (01-compiler-warnings)
+# so you can skip files you've heavily modified and apply the rest.
+
+# === 00: Version Bump (optional) ===
+# Updates PG_VERSION to 2026.1.0 and INTERCOM_VERSION to 1.2.0
+patches/00-version/0001-version-bump.patch
+# MANUAL: cp patches/00-version/version.msg files/version.msg
+
+# === 01: Compiler Warnings (GCC 10+) ===
+# Required to build on modern GCC without -Wno-error
+patches/01-compiler-warnings/0001-sprintf-wrestrict-overlapping-buffers.patch
+patches/01-compiler-warnings/0002-strncpy-truncation-null-termination.patch
+patches/01-compiler-warnings/0003-ignore-ret-unchecked-returns.patch
+patches/01-compiler-warnings/0004-zero-warnings-final-pass.patch
+patches/01-compiler-warnings/0005-unused-params-sa-mask.patch
+patches/01-compiler-warnings/0004-zero-warnings-per-file/robot_int.patch
+
+# === 02: Buffer Hardening ===
+# sprintf -> snprintf to prevent buffer overflows
+patches/02-buffer-hardening/0001-sprintf-to-snprintf.patch
+
+# === 03: Security ===
+# Fixes exploitable vulnerabilities
+patches/03-security/0001-command-injection-email-welcome.patch
+
+# === 04: Network Modernization (socket.c) ===
+# These three patches modify socket.c sequentially - apply in order
+patches/04-network/0001-getaddrinfo-getnameinfo.patch
+patches/04-network/0002-bulk-socket-reads.patch
+patches/04-network/0003-select-to-poll.patch
+
+# === 05: Password Upgrade (DES -> SHA-512) ===
+# Must apply all three in order
+patches/05-password/0001-des-to-sha512.patch
+patches/05-password/0002-des-upgrade-prompt.patch
+patches/05-password/0003-fix-login-hang-after-upgrade.patch
+
+# === 06: Intercom Hardening ===
+# Fixes for the intercom server binary
+patches/06-intercom/0001-sigchld-handler-crash.patch
+patches/06-intercom/0002-getaddrinfo.patch
+patches/06-intercom/0003-audit-fixes.patch
+patches/06-intercom/0004-packet-null-termination.patch
+patches/06-intercom/0005-list-output-formatting.patch
+
+# === 07: Build System ===
+patches/07-build/0001-makefile-wc-display-fix.patch
+patches/07-build/0002-makefile-template-modern-gcc.patch
+
+# === 08: Modern Compatibility (REQUIRED) ===
+# Symbol renames (log->pg_log, strcasestr->pg_strcasestr) to avoid
+# collisions with modern glibc. Include modernization (remove obsolete
+# memory.h/malloc.h, add time.h/stdlib.h). Platform portability
+# (socklen_t, bzero->memset, sys/un.h ifdefs, sigpause, RLIMIT_RSS).
+patches/08-modern-compat/0001-rename-log-to-pg_log.patch
+patches/08-modern-compat/0002-rename-strcasestr-to-pg_strcasestr.patch
+patches/08-modern-compat/0003-include-modernization.patch
+patches/08-modern-compat/0004-platform-portability.patch
+
+# === 09: Code Quality (REQUIRED) ===
+# 64-bit pointer arithmetic safety, format-string security, unused
+# variable removal, operator precedence bugs, execlp() sentinel fixes,
+# strerror() modernization
+patches/09-code-quality/0001-code-quality-fixes.patch

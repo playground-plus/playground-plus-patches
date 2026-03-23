@@ -1,0 +1,17 @@
+diff --git a/talking.c b/talking.c
+index 3d74bea..0728c30 100644
+--- a/talking.c
++++ b/talking.c
+@@ -154,9 +154,11 @@ void process_review(player * p, char *message, int length)
+   for (i = 0; i < (MAX_HISTORY_LINES - 1); i++)
+   {
+-    strncpy(p->rev[i].review, p->rev[i + 1].review, strlen(p->rev[i + 1].review));
++    strncpy(p->rev[i].review, p->rev[i + 1].review, MAX_REVIEW - 1);
++    p->rev[i].review[MAX_REVIEW - 1] = '\0';
+     for (j = 0; j < MAX_REVIEW; j++)
+       p->rev[i + 1].review[j] = 0;
+   }
+   strncpy(p->rev[i].review, message, length);
++  p->rev[i].review[length < MAX_REVIEW ? length : MAX_REVIEW - 1] = '\0';
+ }
+ 

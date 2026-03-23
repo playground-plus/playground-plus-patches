@@ -1,0 +1,48 @@
+diff --git a/news.c b/news.c
+index 1c15c91..9b1ba70 100644
+--- a/news.c
++++ b/news.c
+@@ -867,6 +867,7 @@ void post_news(player * p, char *str)
+ 
+   /* setup its stuffs */
+-  strncpy(nh->name, p->name, MAX_NAME - 1);
++  snprintf(nh->name, MAX_NAME, "%s", p->name);
+   strncpy(nh->header, str, MAX_TITLE - 1);
++  nh->header[MAX_TITLE - 1] = '\0';
+ 
+   nh->flags |= NEWS_ARTICLE;
+@@ -978,5 +979,5 @@ void followup(player * p, char *str)
+ 
+   /* setup its stuffs */
+-  strncpy(nh->name, p->name, MAX_NAME - 1);
++  snprintf(nh->name, MAX_NAME, "%s", p->name);
+ 
+   nh->flags |= NEWS_ARTICLE;
+@@ -987,11 +988,15 @@ void followup(player * p, char *str)
+ 
+   strncpy(nh->header, str, MAX_TITLE - 1);
++  nh->header[MAX_TITLE - 1] = '\0';
+ 
+   if (strstr(scan->header, "Re: ") == scan->header)
+-    strncpy(nh->header, scan->header, MAX_TITLE - 1);
++  {
++    snprintf(nh->header, MAX_TITLE, "%s", scan->header);
++  }
+   else
+   {
+     sprintf(stack, "Re: %s", scan->header);
+     strncpy(nh->header, stack, MAX_TITLE - 1);
++    nh->header[MAX_TITLE - 1] = '\0';
+   }
+   nh->flags |= NEWS_ARTICLE;
+@@ -1216,8 +1221,10 @@ void read_article(player * p, char *str)
+ 
+   strncpy(lastreader, scan->lastreader, MAX_INET_ADDR - 1);
++  lastreader[MAX_INET_ADDR - 1] = '\0';
+   if (!*scan->lastreader || strcasecmp(p->inet_addr, scan->lastreader))
+   {
+     scan->read_count++;
+     strncpy(scan->lastreader, p->inet_addr, MAX_INET_ADDR - 1);
++    scan->lastreader[MAX_INET_ADDR - 1] = '\0';
+   }
+ 

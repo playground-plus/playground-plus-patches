@@ -1,0 +1,41 @@
+diff --git a/admin2.c b/admin2.c
+index 040c27a..3772454 100644
+--- a/admin2.c
++++ b/admin2.c
+@@ -77,5 +77,5 @@ void vlog(player * p, char *str)
+   struct dirent **de;
+   struct stat sbuf;
+-  char *oldstack = stack, path[160];
++  char *oldstack = stack, path[280];
+   int dc = 0, hits = 0, i;
+   file lf;
+@@ -173,5 +173,5 @@ void set_log_priv(player * p, char *str)
+ {
+   int npriv, fd;
+-  char *nstr, path[160];
++  char *nstr, path[280];
+   struct stat sbuf;
+ 
+@@ -228,5 +228,5 @@ void show_logs(player * p, char *str)
+   struct dirent **de;
+   struct stat sbuf;
+-  char *oldsmack = stack, path[160], tl[160], *pt;
++  char *oldsmack = stack, path[280], tl[260], *pt;
+   int dc = 0, hits = 0, i, compact = 0, t;
+ 
+@@ -274,6 +274,6 @@ void show_logs(player * p, char *str)
+     else
+     {
+-      memset(tl, 0, 160);
+-      snprintf(tl, 160, "%s", de[i]->d_name);
++      memset(tl, 0, sizeof(tl));
++      snprintf(tl, sizeof(tl), "%s", de[i]->d_name);
+       pt = strchr(tl, 0);
+       while (*pt-- != '.');
+@@ -3730,5 +3730,5 @@ void vscript(player * p, char *str)
+   struct dirent **de;
+   struct stat sbuf;
+-  char *oldstack = stack, path[160], *fr;
++  char *oldstack = stack, path[280], *fr;
+   int dc = 0, i, vemerg = 0;
+   file lf;

@@ -1,0 +1,11 @@
+diff --git a/lists.c b/lists.c
+index 149c15d..471b98e 100644
+--- a/lists.c
++++ b/lists.c
+@@ -2630,5 +2630,5 @@ void blank_list(player * p, char *str)
+ void remove_from_others_list(player * p, char *str)
+ {
+-  char msg[50];
++  char msg[80];
+   int change;
+   list_ent *l;

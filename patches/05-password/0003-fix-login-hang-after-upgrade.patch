@@ -1,0 +1,76 @@
+diff --git a/plists.c b/plists.c
+index 3007b1d..b3a50d6 100644
+--- a/plists.c
++++ b/plists.c
+@@ -46,5 +46,6 @@ extern void stampLogin(char *);
+ void error_on_load(int), hcadmin_check_password(player *), convert_pg_to_pgplus(player *),
+   player_flags(player *), motd(player *, char *), got_password(player *, char *);
+-extern void got_password1(player *, char *);
++void login_upgrade_pw1(player *, char *), login_upgrade_pw2(player *, char *),
++  finish_login(player *);
+ int bad_player_load = 0;
+ char player_loading[MAX_NAME + 2];
+@@ -2391,8 +2392,15 @@ void got_password(player * p, char *str)
+     password_mode_on(p);
+     do_prompt(p, " Please enter a new password: ");
+-    p->input_to_fn = got_password1;
++    p->input_to_fn = login_upgrade_pw1;
+     return;
+   }
+ 
++  finish_login(p);
++}
++
++/* continue login after optional password upgrade or gender prompt */
++
++void finish_login(player *p)
++{
+   if (p->gender < 0)
+   {
+@@ -2402,8 +2410,45 @@ void got_password(player * p, char *str)
+     return;
+   }
+-  stack = oldstack;
+   link_to_program(p);
+ }
+ 
++/* login-time password upgrade callbacks — same as got_password1/2 but
++   continue the login flow instead of returning to the command loop */
++
++void login_upgrade_pw2(player *p, char *str)
++{
++  password_mode_off(p);
++  p->input_to_fn = 0;
++  if (strcmp(p->password_cpy, str))
++  {
++    tell_player(p, "\n But that doesn't match!\n"
++                " Password not changed, continuing login...\n");
++  }
++  else
++  {
++    strcpy(p->password, update_password(str));
++    tell_player(p, "\n Password has now been changed.\n");
++    save_player(p);
++  }
++  finish_login(p);
++}
++
++void login_upgrade_pw1(player *p, char *str)
++{
++  (void)str;
++  if (strlen(str) > (MAX_PASSWORD - 3))
++  {
++    do_prompt(p, "\n Password too long, please try again.\n"
++              " Please enter a shorter password: ");
++    p->input_to_fn = login_upgrade_pw1;
++  }
++  else
++  {
++    strcpy(p->password_cpy, str);
++    do_prompt(p, "\n Enter password again to verify: ");
++    p->input_to_fn = login_upgrade_pw2;
++  }
++}
++
+ /* check for soft splats */
+ 

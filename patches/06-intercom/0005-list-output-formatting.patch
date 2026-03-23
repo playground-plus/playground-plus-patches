@@ -1,0 +1,11 @@
+diff --git a/intercom.c b/intercom.c
+index d92d21b..d98031b 100644
+--- a/intercom.c
++++ b/intercom.c
+@@ -3224,5 +3224,5 @@ static void show_all_links (int hidden, int up_only)
+   oldstack = stack;
+ 
+-  sprintf (stack, "Main server connection status : %s----------------------"
++  sprintf (stack, "\nMain server connection status : %s----------------------"
+ 	  "------------------\n",
+ 	  (inet_fd < 1 || intercom_status & BAR_ALL_CONNECTIONS) ? "DOWN " : "UP --");

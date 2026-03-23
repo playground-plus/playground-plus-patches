@@ -1,0 +1,11 @@
+diff --git a/configure/Makefile.template b/configure/Makefile.template
+index d7165fd..bbcd324 100644
+--- a/configure/Makefile.template
++++ b/configure/Makefile.template
+@@ -226,5 +226,5 @@ scrub:	clean purge
+
+ $(OBJECT_LOCATION)/%.o:	include/config.h include/player.h include/autoconfig.h Makefile include/proto.h include/robot_player.h include/root.h
+-	@printf "Now compiling .... %-15s\t%s lines \n" $*.c "`wc -l $*.c | cut -b4-8`"
++	@printf "Now compiling .... %-15s\t%s lines \n" $*.c "`wc -l < $*.c`"
+ 	@$(CC) $(CFLAGS) $(DEFS) -c $*.c -o $(OBJECT_LOCATION)/$*.o
+

@@ -1,0 +1,11 @@
+diff --git a/items.c b/items.c
+index 9418c65..b48417e 100644
+--- a/items.c
++++ b/items.c
+@@ -963,5 +963,5 @@ void edcash(player * p, char *str)
+   if (tmpval > 100000)
+   {
+-    tell_player(p, " How much!!??!?!?\n");
++    tell_player(p, " How much!!?\?!?!?\n");
+     return;
+   }

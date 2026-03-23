@@ -1,0 +1,11 @@
+diff --git a/room.c b/room.c
+index b1043ba..fd0ba31 100644
+--- a/room.c
++++ b/room.c
+@@ -186,5 +186,5 @@ room *create_room(player * p)
+   saved_player *sp;
+   int number, home = 1, unique = 1;
+-  char id[MAX_ID], buf[1024];
++  char id[MAX_ID + 8], buf[1024];
+   sp = p->saved;
+   if (!sp)
